@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Punto de Venta — Terminal de Cobro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="h-16 px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-4">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center font-black text-xl shadow-lg shadow-emerald-500/20">
+        🛒
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Punto de Venta</h1>
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Datastar + Effect</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Caja Principal 01 • Turno Matutino</p>
+      </div>
+    </div>
+
+    <!-- Navigation & Sudo Pin Status -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60 text-xs">
+        <span class="text-slate-400">Modo Sudo:</span>
+        <span id="sudoBadge" class="inline-flex items-center gap-1 font-bold text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Desbloqueado (PIN 1234)
+        </span>
+      </div>
+      <button class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+        📦 Ver Inventario
+      </button>
+      <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-xs text-slate-300">
+        AG
+      </div>
+    </div>
+  </header>
+
+  <!-- Main POS Workspace -->
+  <main class="flex-1 flex overflow-hidden">
+    <!-- Left: Product Catalog -->
+    <section class="flex-1 flex flex-col p-6 overflow-y-auto border-r border-slate-800/80">
+      <!-- Search & Category Filters -->
+      <div class="flex flex-col gap-3 mb-6">
+        <div class="relative">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Buscar por nombre o código de barras (ej. Coca, Sabritas)..."
+            class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-3 pl-11 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition shadow-inner"
+          >
+          <span class="absolute left-4 top-3.5 text-slate-500 text-base">🔍</span>
+          <span class="absolute right-3.5 top-3 text-[11px] bg-slate-800 text-slate-400 px-2 py-1 rounded font-mono">ESC para limpiar</span>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+          <button class="cat-pill active px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold transition" data-category="all">Todos (8)</button>
+          <button class="cat-pill px-3.5 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-800 font-semibold transition" data-category="bebidas">Bebidas</button>
+          <button class="cat-pill px-3.5 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-800 font-semibold transition" data-category="snacks">Snacks</button>
+          <button class="cat-pill px-3.5 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-800 font-semibold transition" data-category="abarrotes">Abarrotes</button>
+          <button class="cat-pill px-3.5 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-800 font-semibold transition" data-category="lacteos">Lácteos</button>
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Products injected via script based on seed.ts -->
+      </div>
+    </section>
+
+    <!-- Right: Active Cart & Cash Checkout -->
+    <aside class="w-96 bg-slate-900 flex flex-col shrink-0">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-sm text-white">Carrito de Venta</h2>
+          <span id="cartCountBadge" class="bg-emerald-500/20 text-emerald-400 font-bold text-xs px-2 py-0.5 rounded-full">0 artículos</span>
+        </div>
+        <button id="btnClearCart" class="text-xs text-rose-400 hover:text-rose-300 font-medium transition">
+          Vaciar
+        </button>
+      </div>
+
+      <!-- Cart Items List -->
+      <div id="cartItemsList" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+        <div id="emptyCartMessage" class="h-48 flex flex-col items-center justify-center text-slate-500 text-center">
+          <div class="text-4xl mb-2">🛍️</div>
+          <p class="text-sm font-medium">El carrito está vacío</p>
+          <p class="text-xs text-slate-600 mt-1">Haz clic en un producto para agregarlo a la orden.</p>
+        </div>
+      </div>
+
+      <!-- Totals & Cash Tender Section -->
+      <div class="p-5 border-t border-slate-800 bg-slate-900/90 space-y-4">
+        <div class="space-y-1.5 text-xs text-slate-400">
+          <div class="flex justify-between">
+            <span>Subtotal</span>
+            <span id="cartSubtotal" class="font-mono text-slate-200">$0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span>IVA (16% incl.)</span>
+            <span id="cartTax" class="font-mono text-slate-200">$0.00</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-white pt-2 border-t border-slate-800">
+            <span>Total a Cobrar</span>
+            <span id="cartTotal" class="font-mono text-emerald-400 text-xl">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Cash Payment Form -->
+        <div class="space-y-2 pt-2">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Efectivo Recibido (MXN)
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-2.5 text-slate-400 font-mono text-sm">$</span>
+            <input
+              id="cashTendered"
+              type="number"
+              placeholder="0.00"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl py-2 pl-8 pr-3 text-right font-mono font-bold text-lg text-white focus:outline-none focus:border-emerald-500"
+            >
+          </div>
+
+          <!-- Quick Cash Buttons -->
+          <div class="grid grid-cols-4 gap-1.5 pt-1">
+            <button class="quick-cash bg-slate-800 hover:bg-slate-700 text-xs font-mono py-1.5 rounded-lg text-slate-300 font-semibold" data-amount="exact">Exacto</button>
+            <button class="quick-cash bg-slate-800 hover:bg-slate-700 text-xs font-mono py-1.5 rounded-lg text-slate-300 font-semibold" data-amount="50">$50</button>
+            <button class="quick-cash bg-slate-800 hover:bg-slate-700 text-xs font-mono py-1.5 rounded-lg text-slate-300 font-semibold" data-amount="100">$100</button>
+            <button class="quick-cash bg-slate-800 hover:bg-slate-700 text-xs font-mono py-1.5 rounded-lg text-slate-300 font-semibold" data-amount="200">$200</button>
+          </div>
+
+          <!-- Change Calculation Banner -->
+          <div id="changeBanner" class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Cambio al cliente:</span>
+            <span id="changeAmount" class="font-mono text-base font-bold text-emerald-400">$0.00</span>
+          </div>
+
+          <button
+            id="btnCharge"
+            disabled
+            class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 disabled:cursor-not-allowed text-slate-950 font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-500/20 text-sm transition"
+          >
+            💵 Registrar Venta &amp; Ticket
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Ticket Modal -->
+  <div id="ticketModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-2xl p-6 max-w-sm w-full shadow-2xl font-mono text-xs">
+      <div class="text-center pb-4 border-b border-dashed border-slate-300">
+        <h3 class="font-black text-base uppercase tracking-tight">Abarrotes &amp; Botanas La Esquina</h3>
+        <p class="text-[11px] text-slate-600 mt-0.5">RFC: BLLR-261017-001</p>
+        <p class="text-[10px] text-slate-500">Av. Hidalgo #104, Centro</p>
+        <p id="ticketDate" class="text-[10px] text-slate-500 mt-1"></p>
+      </div>
+
+      <div id="ticketItems" class="py-4 space-y-1.5 border-b border-dashed border-slate-300"></div>
+
+      <div class="py-3 space-y-1">
+        <div class="flex justify-between font-bold text-sm">
+          <span>TOTAL:</span>
+          <span id="ticketTotal"></span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>EFECTIVO:</span>
+          <span id="ticketCash"></span>
+        </div>
+        <div class="flex justify-between font-bold text-emerald-700">
+          <span>CAMBIO:</span>
+          <span id="ticketChange"></span>
+        </div>
+      </div>
+
+      <div class="text-center pt-3 text-[10px] text-slate-500 border-t border-slate-200">
+        <p>¡Gracias por su compra!</p>
+        <p class="mt-1">Sistema POS con Effect TS + Datastar</p>
+      </div>
+
+      <div class="mt-5 flex gap-2">
+        <button id="btnCloseTicket" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition">
+          Nueva Venta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Coca Cola 500ml", sku: "COCA-500", price: 15.0, stock: 50, min_stock: 10, category: "bebidas", icon: "🥤" },
+      { id: 2, name: "Pepsi 600ml", sku: "PEPSI-600", price: 18.0, stock: 30, min_stock: 10, category: "bebidas", icon: "🥤" },
+      { id: 3, name: "Agua Ciel 1L", sku: "CIEL-1L", price: 12.0, stock: 5, min_stock: 10, category: "bebidas", icon: "💧" },
+      { id: 4, name: "Sabritas Original", sku: "SAB-ORI", price: 18.0, stock: 25, min_stock: 5, category: "snacks", icon: "🥔" },
+      { id: 5, name: "Galletas Marías", sku: "GAL-MAR", price: 10.0, stock: 100, min_stock: 20, category: "snacks", icon: "🍪" },
+      { id: 6, name: "Jugo del Valle 250ml", sku: "JDV-250", price: 14.0, stock: 40, min_stock: 10, category: "bebidas", icon: "🧃" },
+      { id: 7, name: "Leche Lala 1L", sku: "LAL-1L", price: 25.0, stock: 15, min_stock: 5, category: "lacteos", icon: "🥛" },
+      { id: 8, name: "Pan Bimbo Grande", sku: "BIM-GRD", price: 45.0, stock: 8, min_stock: 3, category: "abarrotes", icon: "🍞" }
+    ];
+
+    let cart = [];
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    const productGrid = document.getElementById('productGrid');
+    const searchInput = document.getElementById('searchInput');
+    const cartItemsList = document.getElementById('cartItemsList');
+    const emptyCartMessage = document.getElementById('emptyCartMessage');
+    const cartCountBadge = document.getElementById('cartCountBadge');
+    const cartSubtotal = document.getElementById('cartSubtotal');
+    const cartTax = document.getElementById('cartTax');
+    const cartTotal = document.getElementById('cartTotal');
+    const cashTendered = document.getElementById('cashTendered');
+    const changeAmount = document.getElementById('changeAmount');
+    const btnCharge = document.getElementById('btnCharge');
+    const btnClearCart = document.getElementById('btnClearCart');
+    const ticketModal = document.getElementById('ticketModal');
+
+    function renderProducts() {
+      productGrid.innerHTML = '';
+      const filtered = products.filter(p => {
+        const matchesCat = activeCategory === 'all' || p.category === activeCategory;
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.sku.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
+
+      filtered.forEach(p => {
+        const isLow = p.stock <= p.min_stock;
+        const card = document.createElement('div');
+        card.className = "group bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-4 flex flex-col justify-between transition cursor-pointer hover:shadow-xl hover:shadow-emerald-500/5";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between">
+              <span class="text-3xl">${p.icon}</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full ${isLow ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold' : 'bg-slate-800 text-slate-400'}">
+                ${isLow ? '⚠️ Stock Bajo: ' : 'Stock: '}${p.stock}
+              </span>
+            </div>
+            <h3 class="font-bold text-sm text-white mt-3 group-hover:text-emerald-400 transition">${p.name}</h3>
+            <p class="text-[11px] font-mono text-slate-500 mt-0.5">${p.sku}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between">
+            <span class="font-mono text-base font-extrabold text-white">$${p.price.toFixed(2)}</span>
+            <button class="bg-emerald-600/10 hover:bg-emerald-600 text-emerald-400 hover:text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">
+              + Agregar
+            </button>
+          </div>
+        `;
+        card.addEventListener('click', () => addToCart(p));
+        productGrid.appendChild(card);
+      });
+    }
+
+    function addToCart(product) {
+      const existing = cart.find(item => item.product.id === product.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ product, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(i => i.product.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.product.id !== id);
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      if (cart.length === 0) {
+        emptyCartMessage.style.display = 'flex';
+        cartItemsList.querySelectorAll('.cart-item').forEach(el => el.remove());
+      } else {
+        emptyCartMessage.style.display = 'none';
+        cartItemsList.querySelectorAll('.cart-item').forEach(el => el.remove());
+        cart.forEach(item => {
+          const el = document.createElement('div');
+          el.className = "cart-item bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex items-center justify-between";
+          el.innerHTML = `
+            <div class="flex-1 pr-2">
+              <div class="text-xs font-bold text-white">${item.product.name}</div>
+              <div class="text-[11px] font-mono text-slate-400">$${item.product.price.toFixed(2)} c/u</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex items-center bg-slate-900 border border-slate-700/80 rounded-lg overflow-hidden">
+                <button class="px-2 py-0.5 hover:bg-slate-800 text-slate-300 font-bold text-xs btn-minus">−</button>
+                <span class="px-2 font-mono text-xs font-bold text-white">${item.qty}</span>
+                <button class="px-2 py-0.5 hover:bg-slate-800 text-slate-300 font-bold text-xs btn-plus">+</button>
+              </div>
+              <span class="font-mono text-xs font-bold text-emerald-400 w-16 text-right">
+                $${(item.product.price * item.qty).toFixed(2)}
+              </span>
+            </div>
+          `;
+          el.querySelector('.btn-minus').addEventListener('click', () => updateQty(item.product.id, -1));
+          el.querySelector('.btn-plus').addEventListener('click', () => updateQty(item.product.id, 1));
+          cartItemsList.appendChild(el);
+        });
+      }
+
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalAmount = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+      const sub = totalAmount / 1.16;
+      const tax = totalAmount - sub;
+
+      cartCountBadge.textContent = `${totalItems} artículo${totalItems === 1 ? '' : 's'}`;
+      cartSubtotal.textContent = `$${sub.toFixed(2)}`;
+      cartTax.textContent = `$${tax.toFixed(2)}`;
+      cartTotal.textContent = `$${totalAmount.toFixed(2)}`;
+
+      calculateChange();
+    }
+
+    function calculateChange() {
+      const totalAmount = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+      const cash = parseFloat(cashTendered.value) || 0;
+      const change = cash - totalAmount;
+
+      if (totalAmount > 0 && cash >= totalAmount) {
+        changeAmount.textContent = `$${change.toFixed(2)}`;
+        changeAmount.className = "font-mono text-base font-bold text-emerald-400";
+        btnCharge.disabled = false;
+      } else {
+        changeAmount.textContent = cash > 0 ? `Faltan $${(totalAmount - cash).toFixed(2)}` : '$0.00';
+        changeAmount.className = cash > 0 ? "font-mono text-xs font-bold text-rose-400" : "font-mono text-base font-bold text-slate-400";
+        btnCharge.disabled = true;
+      }
+    }
+
+    // Category pills
+    document.querySelectorAll('.cat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active', 'bg-emerald-600', 'text-white'));
+        document.querySelectorAll('.cat-pill').forEach(p => p.classList.add('bg-slate-800/80', 'text-slate-400'));
+        pill.classList.remove('bg-slate-800/80', 'text-slate-400');
+        pill.classList.add('active', 'bg-emerald-600', 'text-white');
+        activeCategory = pill.dataset.category;
+        renderProducts();
+      });
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    cashTendered.addEventListener('input', calculateChange);
+
+    document.querySelectorAll('.quick-cash').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const totalAmount = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+        if (btn.dataset.amount === 'exact') {
+          cashTendered.value = totalAmount.toFixed(2);
+        } else {
+          cashTendered.value = parseFloat(btn.dataset.amount).toFixed(2);
+        }
+        calculateChange();
+      });
+    });
+
+    btnClearCart.addEventListener('click', () => {
+      cart = [];
+      cashTendered.value = '';
+      renderCart();
+    });
+
+    btnCharge.addEventListener('click', () => {
+      const totalAmount = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+      const cash = parseFloat(cashTendered.value) || totalAmount;
+      const change = cash - totalAmount;
+
+      document.getElementById('ticketDate').textContent = new Date().toLocaleString('es-MX');
+      const ticketItems = document.getElementById('ticketItems');
+      ticketItems.innerHTML = '';
+      cart.forEach(i => {
+        const row = document.createElement('div');
+        row.className = "flex justify-between";
+        row.innerHTML = `<span>${i.qty}x ${i.product.name}</span><span>$${(i.product.price * i.qty).toFixed(2)}</span>`;
+        ticketItems.appendChild(row);
+      });
+
+      document.getElementById('ticketTotal').textContent = `$${totalAmount.toFixed(2)}`;
+      document.getElementById('ticketCash').textContent = `$${cash.toFixed(2)}`;
+      document.getElementById('ticketChange').textContent = `$${change.toFixed(2)}`;
+
+      ticketModal.classList.remove('hidden');
+      ticketModal.classList.add('flex');
+    });
+
+    document.getElementById('btnCloseTicket').addEventListener('click', () => {
+      ticketModal.classList.add('hidden');
+      ticketModal.classList.remove('flex');
+      cart = [];
+      cashTendered.value = '';
+      renderCart();
+    });
+
+    // Initial render
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>

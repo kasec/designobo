@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ganado SINIIGA — Ficha Técnica &amp; Historial de Avistamientos (Escenario 3)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-yellow-400 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="h-16 px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-black text-xl shadow-lg shadow-yellow-500/20 border border-yellow-300/30">
+        🐄
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Ficha Técnica Bovino</h1>
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-yellow-400/10 text-yellow-400 border border-yellow-400/20">E2E Escenario 3</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Expediente Médico, Genealogía e Historial de Potreros</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+        ✕ Volver al Inventario
+      </button>
+    </div>
+  </header>
+
+  <!-- Modal / Profile Card -->
+  <main class="flex-1 p-8 overflow-y-auto max-w-4xl mx-auto w-full">
+    <div id="animal-modal" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-6">
+
+      <!-- Header with Tag and Key Attributes -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+        <div class="flex items-center gap-4">
+          <!-- SINIIGA Badge -->
+          <div class="bg-yellow-400 text-slate-950 rounded-2xl px-3.5 py-2 text-center shadow-lg border-2 border-yellow-500 min-w-[84px]">
+            <span class="text-[9px] uppercase tracking-tighter opacity-80 block font-bold leading-none">SINIIGA</span>
+            <span class="text-2xl font-black font-mono tracking-tight leading-none">4589</span>
+            <span class="text-[9px] opacity-75 font-mono block mt-0.5 font-bold">Rancho #33</span>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🐄</span>
+              <!-- Test assertion: "La Mora" -->
+              <h2 class="text-xl font-extrabold text-white">La Mora</h2>
+              <!-- Test assertion: "Charolais" -->
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-amber-300 border border-slate-700">
+                Charolais Pura
+              </span>
+            </div>
+            <p class="text-xs font-mono text-slate-400 mt-1">SINIIGA Oficial: MX 00 14 2048 4589</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            🟢 Estado: Excelente
+          </span>
+        </div>
+      </div>
+
+      <!-- Quick Specs Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+          <span class="text-[10px] uppercase font-bold text-slate-500 block">Categoría &amp; Sexo</span>
+          <span class="font-semibold text-slate-200 mt-0.5 block">Vaca • Hembra</span>
+        </div>
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+          <span class="text-[10px] uppercase font-bold text-slate-500 block">Potrero Actual</span>
+          <span class="font-semibold text-slate-200 mt-0.5 block">📍 Potrero El Fresno</span>
+        </div>
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+          <span class="text-[10px] uppercase font-bold text-slate-500 block">Estado Reproductivo</span>
+          <span class="font-semibold text-amber-400 mt-0.5 block">Gestante (4 meses)</span>
+        </div>
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+          <span class="text-[10px] uppercase font-bold text-slate-500 block">Último Peso Báscula</span>
+          <span class="font-semibold font-mono text-white mt-0.5 block">565 kg (↑ 15kg)</span>
+        </div>
+      </div>
+
+      <!-- Chronological Sighting History Timeline (Tested in E2E Scenario 3) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span>📅</span> Historial de Avistamientos y Rutas
+          </h3>
+          <span class="text-xs text-slate-500">4 avistamientos registrados en 2026</span>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 font-mono text-xs">
+          <!-- Timeline Entry 1 -->
+          <div class="flex items-start gap-3 pb-3 border-b border-slate-800/80">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 mt-1 shrink-0 ring-4 ring-emerald-500/20"></div>
+            <div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-sans">
+              <div>
+                <span class="font-bold text-white text-xs">Potrero El Fresno (Comedero Este)</span>
+                <p class="text-[11px] text-slate-400 font-mono">17 Nov 2026 • 09:14 AM — Escáner OCR Cámara</p>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 self-start sm:self-auto">
+                Registrado por AG
+              </span>
+            </div>
+          </div>
+
+          <!-- Timeline Entry 2 -->
+          <div class="flex items-start gap-3 pb-3 border-b border-slate-800/80">
+            <div class="w-2.5 h-2.5 rounded-full bg-slate-600 mt-1 shrink-0"></div>
+            <div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-sans">
+              <div>
+                <span class="font-bold text-slate-300 text-xs">Potrero El Fresno (Bebedero Central)</span>
+                <p class="text-[11px] text-slate-500 font-mono">03 Nov 2026 • 16:40 PM — Censo de Corral</p>
+              </div>
+              <span class="text-[10px] text-slate-500 font-mono">Peso: 550 kg</span>
+            </div>
+          </div>
+
+          <!-- Timeline Entry 3 -->
+          <div class="flex items-start gap-3 pb-3 border-b border-slate-800/80">
+            <div class="w-2.5 h-2.5 rounded-full bg-slate-600 mt-1 shrink-0"></div>
+            <div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-sans">
+              <div>
+                <span class="font-bold text-slate-300 text-xs">Potrero Norte (Traspaso de Lote)</span>
+                <p class="text-[11px] text-slate-500 font-mono">15 Oct 2026 • 11:20 AM — Manejo de Pasturas</p>
+              </div>
+              <span class="text-[10px] text-slate-500 font-mono">Lote Vientres #2</span>
+            </div>
+          </div>
+
+          <!-- Timeline Entry 4 -->
+          <div class="flex items-start gap-3">
+            <div class="w-2.5 h-2.5 rounded-full bg-slate-600 mt-1 shrink-0"></div>
+            <div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-sans">
+              <div>
+                <span class="font-bold text-slate-300 text-xs">Corral de Manejo (Vacunación Anual)</span>
+                <p class="text-[11px] text-slate-500 font-mono">18 Ago 2026 • 08:00 AM — Médico Veterinario</p>
+              </div>
+              <span class="text-[10px] text-amber-400 font-medium">Bovisan 8 Vías Aplicada</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>

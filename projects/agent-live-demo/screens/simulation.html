@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-[#0c0d0f] text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Designobo Live Agent-Assisted Demo (Flor for Landscapers)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Progressive Paint Animation */
+    [data-paint] {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+      transition: opacity 350ms ease-out, clip-path 450ms cubic-bezier(.2,.8,.2,1);
+    }
+    [data-paint][data-in] {
+      clip-path: inset(-20%);
+      opacity: 1;
+    }
+
+    /* Shimmer effect */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .animate-shimmer {
+      background: linear-gradient(90deg, #ca7c5e 30%, #f0b49c 50%, #ca7c5e 70%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 2s infinite linear;
+    }
+
+    /* Blueprint reveal */
+    @keyframes blueprintScan {
+      0% { top: 0; opacity: 1; }
+      50% { top: 100%; opacity: 0.8; }
+      100% { top: 0; opacity: 1; }
+    }
+    .animate-scan-line {
+      animation: blueprintScan 3s infinite ease-in-out;
+    }
+
+    /* Embedded in Canvas Mode */
+    body.is-embedded {
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #0d0f12 !important;
+      min-height: 100% !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+    }
+    body.is-embedded .standalone-header {
+      display: none !important;
+    }
+    body.is-embedded main {
+      max-width: 100% !important;
+      height: 100% !important;
+      padding: 8px !important;
+      justify-content: stretch !important;
+    }
+    body.is-embedded #demoHost {
+      border-radius: 8px !important;
+      border: 1px solid #1f232b !important;
+      height: calc(100% - 38px) !important;
+      padding: 10px !important;
+    }
+    body.is-embedded .lg\:col-span-5,
+    body.is-embedded .lg\:col-span-7 {
+      height: 100% !important;
+    }
+    body.is-embedded .timeline-controls-bar {
+      margin-top: 6px !important;
+    }
+  </style>
+  <script>
+    if (window.self !== window.top || new URLSearchParams(window.location.search).has('embedded')) {
+      document.documentElement.classList.add('is-embedded');
+      document.addEventListener('DOMContentLoaded', () => {
+        document.body.classList.add('is-embedded');
+      });
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-[#0c0d0f] text-slate-100 flex flex-col p-6 sm:p-10 select-none">
+
+  <!-- Title / Explainer -->
+  <main class="max-w-6xl w-full mx-auto flex-1 flex flex-col justify-center">
+    <div class="standalone-header text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold mb-3">
+        Pure Semantic HTML + Tailwind CSS + JS Timeline State Machine
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+        See the feature <span class="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">before you build it</span>.
+      </h1>
+      <p class="text-sm text-slate-400 mt-2 max-w-xl mx-auto">
+        Watch an AI agent create the <strong>Flor for Landscapers</strong> hero screen, then click an element to copy its selector and request an instant color change.
+      </p>
+    </div>
+
+    <!-- Demo Container Component -->
+    <div id="demoHost" class="relative grid grid-cols-1 lg:grid-cols-12 gap-5 bg-slate-900/60 p-4 sm:p-6 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden">
+      
+      <!-- Left Pane: Simulated Claude Code Terminal (5 Cols) -->
+      <div class="lg:col-span-5 bg-[#141416] rounded-xl border border-slate-800 overflow-hidden flex flex-col font-mono text-[12px] h-[520px] shadow-2xl">
+        <!-- Terminal Header -->
+        <div class="h-9 bg-[#1b1c20] border-b border-slate-800 px-3.5 flex items-center justify-between">
+          <div class="flex gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-3 h-3 rounded-full bg-[#febc2e]"></span>
+            <span class="w-3 h-3 rounded-full bg-[#28c840]"></span>
+          </div>
+          <span class="text-xs text-slate-400 font-sans font-medium flex items-center gap-1.5">
+            <span class="text-blue-400">✳</span> Claude Code — vinyl-sundays
+          </span>
+          <div class="w-12"></div>
+        </div>
+
+        <!-- Terminal Sub-header -->
+        <div class="px-4 py-3 border-b border-slate-800/60 text-slate-400 text-[11px] flex justify-between">
+          <span>Claude Pro · Sonnet 3.7 with medium effort</span>
+          <span class="text-blue-400">~/flor-app</span>
+        </div>
+
+        <!-- Terminal Thread Content -->
+        <div id="terminalThread" class="flex-1 p-4 space-y-4 overflow-y-auto">
+          <!-- Step 1: Prompt 1 -->
+          <div id="stepPrompt1" class="hidden text-slate-200">
+            <span class="text-slate-500 font-bold">❯ </span>
+            <span class="bg-slate-800/80 px-2 py-0.5 rounded text-white font-medium">Design a living garden hero for Flor Landscapers. Put it in Designobo.</span>
+          </div>
+
+          <!-- Step 2: Action Log -->
+          <div id="stepAction1" class="hidden text-slate-400 text-[11px]">
+            <span class="text-slate-500">● </span>Called designobo <b>3</b> times, ran <b>1</b> shell command
+            <div class="pl-4 text-slate-500 mt-1">
+              ⎿ <code class="text-slate-400">$ curl -X PUT --data-binary @landing.html 'http://localhost:8080/api/projects/flor/screens/landing.html'</code>
+            </div>
+          </div>
+
+          <!-- Step 3: Answer 1 -->
+          <div id="stepAnswer1" class="hidden text-slate-300">
+            <span class="text-blue-400">● </span>Done. <span class="text-blue-300 font-semibold">landing.html</span> is on your canvas. Click anything to inspect.
+          </div>
+
+          <!-- Step 4: Prompt 2 (Copied Selector) -->
+          <div id="stepPrompt2" class="hidden text-slate-200">
+            <span class="text-slate-500 font-bold">❯ </span>
+            <div class="text-[10.5px] text-slate-400 bg-slate-800/90 p-2 rounded mb-1.5 border border-slate-700/60">
+              designobo project: vinyl-sundays<br>
+              screen: landing.html<br>
+              element: body &gt; main &gt; h1 &gt; span<br>
+              tag: span<br>
+              label: "enduring beauty"
+            </div>
+            <span class="bg-slate-800/80 px-2 py-0.5 rounded text-white font-medium">make "enduring beauty" radiant emerald green with gradient</span>
+          </div>
+
+          <!-- Step 5: Answer 2 -->
+          <div id="stepAnswer2" class="hidden text-slate-300">
+            <span class="text-emerald-400">● </span>Done. "enduring beauty" in the headline is radiant emerald green now.
+          </div>
+        </div>
+
+        <!-- Thinking Spinner -->
+        <div id="terminalSpinner" class="hidden px-4 py-2 border-t border-slate-800/60 text-slate-400 flex items-center gap-2">
+          <span id="spinnerGlyph" class="text-orange-400 font-bold">✻</span>
+          <span class="animate-shimmer font-semibold">Thinking…</span>
+          <span id="spinnerMeta" class="text-slate-500 text-[11px]">(1s · ↓ 210 tokens · medium effort)</span>
+        </div>
+
+        <!-- Terminal Input Line -->
+        <div class="h-10 border-t border-slate-800 px-4 flex items-center gap-2 bg-[#17181c]">
+          <span class="text-slate-500 font-bold">❯</span>
+          <span id="terminalInput" class="text-white whitespace-pre font-medium"></span>
+          <span class="w-2 h-4 bg-white animate-pulse"></span>
+        </div>
+      </div>
+
+      <!-- Right Pane: Live Designobo Canvas Card (7 Cols) -->
+      <div class="lg:col-span-7 bg-[#111215] rounded-xl border border-slate-800 overflow-hidden flex flex-col h-[520px] shadow-2xl relative">
+        <!-- Canvas Card Header -->
+        <div class="h-9 bg-[#17181c] border-b border-slate-800 px-3.5 flex items-center justify-between">
+          <div class="flex gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-3 h-3 rounded-full bg-[#febc2e]"></span>
+            <span class="w-3 h-3 rounded-full bg-[#28c840]"></span>
+          </div>
+          <span class="text-xs text-slate-400 font-mono flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> vinyl-sundays / landing.html
+          </span>
+          <span class="text-[11px] text-slate-500 font-mono">1280 × 720</span>
+        </div>
+
+        <!-- Card Progress Bar -->
+        <div id="cardProgress" class="h-0.5 w-full bg-transparent overflow-hidden">
+          <div id="cardProgressBar" class="h-full bg-blue-500 w-0 transition-all duration-300"></div>
+        </div>
+
+        <!-- Card Body Screen Area -->
+        <div id="demoScreenArea" class="flex-1 bg-[#0e1612] p-8 flex flex-col justify-between relative overflow-hidden transition-all duration-300">
+          
+          <!-- Blueprint Wireframe Grid (Fades out when painted) -->
+          <div id="blueprintLayer" class="absolute inset-0 bg-[#0e1612] p-8 flex flex-col justify-between pointer-events-none transition-opacity duration-700">
+            <div class="h-8 w-44 rounded-md border border-emerald-500/30 bg-emerald-500/5"></div>
+            <div class="space-y-4 my-auto">
+              <div class="h-6 w-52 rounded-full border border-emerald-500/25 bg-emerald-500/5"></div>
+              <div class="h-16 w-3/4 rounded-lg border border-emerald-500/40 bg-emerald-500/10"></div>
+              <div class="h-8 w-1/2 rounded-md border border-emerald-500/25 bg-emerald-500/5"></div>
+            </div>
+            <div class="grid grid-cols-4 gap-4 h-16 rounded-xl border border-emerald-500/25 bg-emerald-500/5"></div>
+            <!-- Blue scan line -->
+            <div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_15px_#22c55e] animate-scan-line"></div>
+          </div>
+
+          <!-- HTML Real Screen Elements (Painted with clip-path) -->
+          <!-- 1. Header -->
+          <div data-paint class="flex items-center justify-between pb-6 border-b border-[#1b2b24] relative z-10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-[#22c55e] text-[#0e1612] font-black flex items-center justify-center text-xs">FL</div>
+              <span class="font-bold text-lg text-white">Flor</span>
+            </div>
+            <div class="flex gap-6 text-xs text-[#9cbba9]">
+              <span>Portfolio</span>
+              <span>Plant Palette</span>
+              <span>Estimator</span>
+            </div>
+            <div class="px-3 py-1 bg-[#22c55e] text-[#081810] rounded-md text-xs font-bold">Request Estimate</div>
+          </div>
+
+          <!-- 2. Hero Body -->
+          <div data-paint class="my-auto max-w-xl relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#182c23] border border-[#2b4c3e] text-[#4ade80] text-[11px] font-semibold mb-4">
+              <span class="w-2 h-2 rounded-full bg-[#4ade80] animate-ping"></span>
+              Native Landscape Architecture
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight mb-4">
+              Living gardens crafted for <span id="targetSpan" class="transition-all duration-500 text-white font-normal underline decoration-dashed decoration-slate-600 underline-offset-4">enduring beauty</span>.
+            </h2>
+            <p class="text-xs text-[#9cbba9] leading-relaxed mb-6">
+              Drought-resilient living spaces with smart water monitoring and year-round native bloom cycles.
+            </p>
+            <div class="flex gap-3">
+              <span class="px-4 py-2 rounded-lg bg-[#22c55e] text-[#081810] text-xs font-bold shadow-lg shadow-green-500/20">Book Consultation</span>
+              <span class="px-4 py-2 rounded-lg border border-[#253d33] text-slate-300 text-xs font-medium">Explore Projects</span>
+            </div>
+          </div>
+
+          <!-- 3. Stat Badges -->
+          <div data-paint class="grid grid-cols-4 gap-3 p-4 rounded-xl bg-[#13201a] border border-[#1d3328] relative z-10">
+            <div>
+              <div class="text-xl font-bold text-white">450+</div>
+              <div class="text-[10px] text-[#82a392]">Acres Cultivated</div>
+            </div>
+            <div>
+              <div class="text-xl font-bold text-[#4ade80]">82%</div>
+              <div class="text-[10px] text-[#82a392]">Native Flora</div>
+            </div>
+            <div>
+              <div class="text-xl font-bold text-white">100%</div>
+              <div class="text-[10px] text-[#82a392]">Smart Irrigation</div>
+            </div>
+            <div>
+              <div class="text-xl font-bold text-teal-400">4.9★</div>
+              <div class="text-[10px] text-[#82a392]">Client Rating</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Bounding Box Overlay for Target Element -->
+          <div id="targetPickerBox" class="absolute pointer-events-none rounded border-2 border-dashed border-blue-400 bg-blue-500/10 opacity-0 transition-all duration-200 z-30">
+            <span class="absolute bottom-full left-0 mb-1 bg-blue-500 text-white font-mono text-[10px] px-1.5 py-0.5 rounded shadow-lg">span</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Floating "Copied" Toast Badge (Direct child of #demoHost for global positioning) -->
+      <div id="copiedNotice" class="absolute pointer-events-none z-50 bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded-md text-xs font-medium opacity-0 shadow-xl flex items-center gap-1.5 transition-all duration-200" style="transform: translateY(4px);">
+        <span class="text-emerald-400 font-bold">✓</span> Copied
+      </div>
+
+      <!-- Simulated User SVG Cursor (Direct child of #demoHost for smooth unconstrained pan-to-pan glide) -->
+      <div id="simulatedCursor" class="absolute pointer-events-none z-50 flex items-start gap-1 opacity-0"
+           style="transition: left 800ms cubic-bezier(.65,0,.35,1), top 800ms cubic-bezier(.65,0,.35,1), opacity 300ms ease; will-change: left, top, opacity;">
+        <svg id="cursorSvg" viewBox="0 0 16 20" width="16" height="20" class="origin-top-left transition-transform duration-150 drop-shadow-md">
+          <path d="M1 1v15.5l4.2-4 2.9 6.6 2.6-1.1-2.9-6.5H14z" fill="#f2643a" stroke="white" stroke-width="1.3" stroke-linejoin="round"></path>
+        </svg>
+        <span id="cursorBadge" class="mt-3 rounded bg-orange-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-md transition-all duration-150">You</span>
+      </div>
+
+    </div>
+
+    <!-- Timeline Controls & Play/Pause -->
+    <div class="timeline-controls-bar flex items-center justify-between mt-6 px-2 text-xs text-slate-400">
+      <div class="flex items-center gap-3">
+        <button id="btnTogglePlay" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition">
+          ❚❚ Pause
+        </button>
+        <button id="btnRestart" class="px-3 py-1.5 rounded-lg border border-slate-800 hover:border-slate-700 text-slate-300 transition">
+          ↺ Restart Animation
+        </button>
+        <span id="timelineTimer" class="font-mono text-slate-500">0s / 24s</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Looping sequence every 24 seconds</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      const demoHost = document.getElementById('demoHost');
+      const terminalInput = document.getElementById('terminalInput');
+      const terminalSpinner = document.getElementById('terminalSpinner');
+      const spinnerGlyph = document.getElementById('spinnerGlyph');
+      const spinnerMeta = document.getElementById('spinnerMeta');
+      const stepPrompt1 = document.getElementById('stepPrompt1');
+      const stepAction1 = document.getElementById('stepAction1');
+      const stepAnswer1 = document.getElementById('stepAnswer1');
+      const stepPrompt2 = document.getElementById('stepPrompt2');
+      const stepAnswer2 = document.getElementById('stepAnswer2');
+      const blueprintLayer = document.getElementById('blueprintLayer');
+      const cardProgressBar = document.getElementById('cardProgressBar');
+      const paintElements = document.querySelectorAll('[data-paint]');
+      const targetSpan = document.getElementById('targetSpan');
+      const targetPickerBox = document.getElementById('targetPickerBox');
+      const copiedNotice = document.getElementById('copiedNotice');
+      const simulatedCursor = document.getElementById('simulatedCursor');
+      const cursorSvg = document.getElementById('cursorSvg');
+      const cursorBadge = document.getElementById('cursorBadge');
+      const btnTogglePlay = document.getElementById('btnTogglePlay');
+      const btnRestart = document.getElementById('btnRestart');
+      const timelineTimer = document.getElementById('timelineTimer');
+
+      const glyphs = ["·", "✻", "✽", "✶", "✳", "✸", "✶", "✽", "✻", "·"];
+      let timeouts = [];
+      let spinnerInterval = null;
+      let timerInterval = null;
+      let startTime = Date.now();
+      let isPaused = false;
+
+      function t(delay, fn) {
+        timeouts.push(setTimeout(fn, delay));
+      }
+
+      function typeText(text, startDelay, speed = 25) {
+        for (let i = 1; i <= text.length; i++) {
+          t(startDelay + (i * speed), () => {
+            terminalInput.textContent = text.slice(0, i);
+          });
+        }
+      }
+
+      function moveCursorTo(element, offsetX = 0.5, offsetY = 0.5) {
+        const containerRect = demoHost.getBoundingClientRect();
+        const rect = element.getBoundingClientRect();
+        const x = Math.round((rect.left - containerRect.left) + (rect.width * offsetX));
+        const y = Math.round((rect.top - containerRect.top) + (rect.height * offsetY));
+        simulatedCursor.style.left = `${x}px`;
+        simulatedCursor.style.top = `${y}px`;
+      }
+
+      function alignPickerBox(element) {
+        const cardArea = document.getElementById('demoScreenArea');
+        const cardRect = cardArea.getBoundingClientRect();
+        const rect = element.getBoundingClientRect();
+
+        targetPickerBox.style.left = `${Math.round(rect.left - cardRect.left - 4)}px`;
+        targetPickerBox.style.top = `${Math.round(rect.top - cardRect.top - 2)}px`;
+        targetPickerBox.style.width = `${Math.round(rect.width + 8)}px`;
+        targetPickerBox.style.height = `${Math.round(rect.height + 4)}px`;
+      }
+
+      function startSpinner() {
+        terminalSpinner.classList.remove('hidden');
+        let idx = 0;
+        let start = Date.now();
+        spinnerInterval = setInterval(() => {
+          spinnerGlyph.textContent = glyphs[idx++ % glyphs.length];
+          const elapsed = Math.floor((Date.now() - start) / 1000);
+          spinnerMeta.textContent = `(${elapsed}s · ↓ ${Math.round(elapsed * 120 + 80)} tokens · medium effort)`;
+        }, 120);
+      }
+
+      function stopSpinner() {
+        clearInterval(spinnerInterval);
+        terminalSpinner.classList.add('hidden');
+      }
+
+      function resetAll() {
+        timeouts.forEach(clearTimeout);
+        timeouts = [];
+        clearInterval(spinnerInterval);
+        terminalSpinner.classList.add('hidden');
+
+        // Reset terminal
+        terminalInput.textContent = '';
+        stepPrompt1.classList.add('hidden');
+        stepAction1.classList.add('hidden');
+        stepAnswer1.classList.add('hidden');
+        stepPrompt2.classList.add('hidden');
+        stepAnswer2.classList.add('hidden');
+
+        // Reset screen
+        blueprintLayer.style.opacity = '1';
+        cardProgressBar.style.width = '0%';
+        paintElements.forEach(el => el.removeAttribute('data-in'));
+        targetSpan.className = 'transition-all duration-500 text-white font-normal underline decoration-dashed decoration-slate-600 underline-offset-4';
+
+        // Reset cursor & overlays
+        simulatedCursor.style.opacity = '0';
+        simulatedCursor.style.left = '88%';
+        simulatedCursor.style.top = '78%';
+        if (cursorSvg) cursorSvg.style.transform = 'scale(1)';
+        cursorBadge.textContent = 'You';
+        targetPickerBox.style.opacity = '0';
+        targetPickerBox.classList.remove('bg-blue-500/25', 'border-solid');
+        targetPickerBox.classList.add('border-dashed');
+        copiedNotice.style.opacity = '0';
+        copiedNotice.style.transform = 'translateY(4px)';
+      }
+
+      function runTimeline() {
+        resetAll();
+        startTime = Date.now();
+
+        // 1. Terminal types prompt 1
+        const prompt1 = "Design a living garden hero for Flor Landscapers. Put it in Designobo.";
+        typeText(prompt1, 300, 24);
+
+        // 2. Submit prompt 1
+        t(1800, () => {
+          terminalInput.textContent = '';
+          stepPrompt1.classList.remove('hidden');
+          startSpinner();
+          cardProgressBar.style.width = '40%';
+        });
+
+        // 3. Action log
+        t(3200, () => {
+          stepAction1.classList.remove('hidden');
+          cardProgressBar.style.width = '75%';
+        });
+
+        // 4. Paint screen elements
+        t(5200, () => {
+          stopSpinner();
+          cardProgressBar.style.width = '100%';
+          stepAnswer1.classList.remove('hidden');
+          blueprintLayer.style.opacity = '0';
+
+          paintElements.forEach((el, idx) => {
+            t(idx * 220, () => el.setAttribute('data-in', ''));
+          });
+        });
+
+        // 5. User cursor glides in smoothly to target element
+        t(7500, () => {
+          cardProgressBar.style.width = '0%';
+          simulatedCursor.style.opacity = '1';
+          cursorBadge.textContent = '⌘E';
+          moveCursorTo(targetSpan, 0.5, 0.6);
+          alignPickerBox(targetSpan);
+        });
+
+        // 6. Hover target element with picker highlight
+        t(8400, () => {
+          cursorBadge.textContent = 'You';
+          targetPickerBox.style.opacity = '1';
+        });
+
+        // 7. Click & copy element context
+        t(9200, () => {
+          if (cursorSvg) {
+            cursorSvg.style.transform = 'scale(0.85)';
+            setTimeout(() => { cursorSvg.style.transform = 'scale(1)'; }, 140);
+          }
+          targetPickerBox.classList.remove('border-dashed');
+          targetPickerBox.classList.add('bg-blue-500/25', 'border-solid');
+
+          // Position copied notice relative to cursor
+          const cursorRect = simulatedCursor.getBoundingClientRect();
+          const hostRect = demoHost.getBoundingClientRect();
+          copiedNotice.style.left = `${Math.round(cursorRect.left - hostRect.left + 24)}px`;
+          copiedNotice.style.top = `${Math.round(cursorRect.top - hostRect.top - 8)}px`;
+          copiedNotice.style.opacity = '1';
+          copiedNotice.style.transform = 'translateY(0px)';
+        });
+
+        // 8. Move cursor smoothly back to terminal input
+        t(10600, () => {
+          targetPickerBox.style.opacity = '0';
+          copiedNotice.style.opacity = '0';
+          copiedNotice.style.transform = 'translateY(4px)';
+          moveCursorTo(terminalInput, 0.05, 0.5);
+        });
+
+        // 9. Paste snippet in terminal
+        t(11800, () => {
+          cursorBadge.textContent = '⌘V';
+        });
+
+        t(12400, () => {
+          cursorBadge.textContent = 'You';
+          stepPrompt2.classList.remove('hidden');
+          simulatedCursor.style.opacity = '0';
+          startSpinner();
+          cardProgressBar.style.width = '60%';
+        });
+
+        // 10. Recoloring live!
+        t(14800, () => {
+          stopSpinner();
+          cardProgressBar.style.width = '100%';
+          stepAnswer2.classList.remove('hidden');
+
+          // Text turns radiant emerald gradient!
+          targetSpan.className = 'transition-all duration-500 font-extrabold bg-gradient-to-r from-[#4ade80] to-[#2dd4bf] bg-clip-text text-transparent underline-none drop-shadow-[0_0_12px_rgba(74,222,128,0.4)]';
+        });
+
+        // 11. Loop after 24s
+        t(24000, () => {
+          if (!isPaused) runTimeline();
+        });
+      }
+
+      // Play / Pause controls
+      btnTogglePlay.addEventListener('click', () => {
+        isPaused = !isPaused;
+        if (isPaused) {
+          btnTogglePlay.textContent = '▶ Play';
+          timeouts.forEach(clearTimeout);
+        } else {
+          btnTogglePlay.textContent = '❚❚ Pause';
+          runTimeline();
+        }
+      });
+
+      btnRestart.addEventListener('click', () => {
+        isPaused = false;
+        btnTogglePlay.textContent = '❚❚ Pause';
+        runTimeline();
+      });
+
+      // Timer counter
+      setInterval(() => {
+        if (!isPaused) {
+          const sec = Math.floor(((Date.now() - startTime) % 24000) / 1000);
+          timelineTimer.textContent = `${sec}s / 24s`;
+        }
+      }, 500);
+
+      // Start on load
+      runTimeline();
+    })();
+  </script>
+</body>
+</html>

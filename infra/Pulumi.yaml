@@ -1,0 +1,12 @@
+name: designobo-infra
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm
+description: Coolify infrastructure as code for Designobo (real-time-design)
+packages:
+  coolify:
+    source: terraform-provider
+    version: 1.5.1
+    parameters:
+      - coolify-terraform/coolify

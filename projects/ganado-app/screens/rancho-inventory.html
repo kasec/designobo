@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ganado SINIIGA — Inventario de Rancho &amp; Alertas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Top App Bar -->
+  <header class="h-16 px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-black text-xl shadow-lg shadow-yellow-500/20 border border-yellow-300/30">
+        🐄
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Rancho Los Álamos</h1>
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-yellow-400/10 text-yellow-400 border border-yellow-400/20">SINIIGA Bovino</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Control de Hato, Potreros y Alertas de Ausencia</p>
+      </div>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Sincronizado Offline
+      </div>
+      <button class="bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold px-3.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-md shadow-yellow-500/20 transition">
+        <span>📷</span> Escanear Arete
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-8 overflow-y-auto max-w-7xl mx-auto w-full space-y-6">
+
+    <!-- KPI Metrics Banner -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <span class="text-xs text-slate-400 font-medium">Hato Total Activo</span>
+        <div class="text-2xl font-bold font-mono text-white mt-1">142 cabezas</div>
+        <span class="text-[11px] text-emerald-400 font-semibold mt-1 inline-block">100% aretados SINIIGA</span>
+      </div>
+
+      <div class="bg-slate-900 border border-rose-500/30 bg-rose-500/5 rounded-2xl p-4">
+        <span class="text-xs text-rose-400 font-semibold flex items-center gap-1">
+          <span>⚠️</span> Alertas Ausencia (+90 días)
+        </span>
+        <div class="text-2xl font-bold font-mono text-rose-400 mt-1">3 animales</div>
+        <span class="text-[11px] text-rose-300 font-semibold mt-1 inline-block">Potrero Barranca / Cerco</span>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <span class="text-xs text-slate-400 font-medium">Vacas en Gestación</span>
+        <div class="text-2xl font-bold font-mono text-amber-400 mt-1">38 vientres</div>
+        <span class="text-[11px] text-slate-400 font-semibold mt-1 inline-block">Partos estimados Dic-Ene</span>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <span class="text-xs text-slate-400 font-medium">Avistamientos Esta Semana</span>
+        <div class="text-2xl font-bold font-mono text-blue-400 mt-1">118 registrados</div>
+        <span class="text-[11px] text-blue-400 font-semibold mt-1 inline-block">83% del hato censado</span>
+      </div>
+    </div>
+
+    <!-- Filters & Search Toolbar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+      <div class="flex items-center gap-2 overflow-x-auto w-full sm:w-auto text-xs">
+        <button class="px-3.5 py-2 rounded-xl bg-yellow-500 text-slate-950 font-bold transition">Todos (142)</button>
+        <button class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-semibold transition">Vacas (78)</button>
+        <button class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-semibold transition">Toros / Sementales (6)</button>
+        <button class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-semibold transition">Becerros (44)</button>
+        <button class="px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 font-bold transition">⚠️ Alertas (+90d) (3)</button>
+      </div>
+
+      <div class="w-full sm:w-72">
+        <input type="text" placeholder="Buscar por arete (4921) o nombre..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500">
+      </div>
+    </div>
+
+    <!-- Animal Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <!-- Card 1: La Golondrina (Normal) -->
+      <div class="bg-slate-900 border border-slate-800 hover:border-yellow-500/50 rounded-2xl p-4 shadow-sm transition">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="bg-yellow-400 text-slate-950 rounded-xl px-2.5 py-1.5 text-center shadow-md border-2 border-yellow-500 min-w-[70px]">
+              <span class="text-[8px] uppercase tracking-tighter opacity-80 block font-bold leading-none">SINIIGA</span>
+              <span class="text-xl font-black font-mono tracking-tight leading-none">4921</span>
+              <span class="text-[8px] opacity-75 font-mono block mt-0.5">Rancho #42</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">🐄</span>
+                <h3 class="font-bold text-white text-sm">La Golondrina</h3>
+              </div>
+              <p class="text-[11px] font-mono text-slate-400">01-09-4921-8204</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            Visto Hoy
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-3 text-xs bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Raza &amp; Categoría</span>
+            <span class="text-slate-200">Vaca • Simmental</span>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Potrero Actual</span>
+            <span class="text-slate-200">📍 Potrero Norte</span>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Reproductivo</span>
+            <span class="text-emerald-400 font-semibold">Gestante (6m)</span>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Último Peso</span>
+            <span class="text-slate-200 font-mono">540 kg</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mt-3 pt-3 border-t border-slate-800">
+          <button class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-semibold py-1.5 rounded-lg text-slate-300 transition">
+            Ver Historial
+          </button>
+          <button class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-emerald-500/30 transition">
+            ✓ Visto
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: El Pinto (Alerta Crítica +104 días) -->
+      <div class="bg-slate-900 border-2 border-rose-500/50 rounded-2xl p-4 shadow-sm bg-rose-500/5 transition">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="bg-yellow-400 text-slate-950 rounded-xl px-2.5 py-1.5 text-center shadow-md border-2 border-yellow-500 min-w-[70px]">
+              <span class="text-[8px] uppercase tracking-tighter opacity-80 block font-bold leading-none">SINIIGA</span>
+              <span class="text-xl font-black font-mono tracking-tight leading-none">8103</span>
+              <span class="text-[8px] opacity-75 font-mono block mt-0.5">Rancho #15</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">🐂</span>
+                <h3 class="font-bold text-white text-sm">El Pinto</h3>
+              </div>
+              <p class="text-[11px] font-mono text-slate-400">01-09-8103-9912</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500 text-white animate-pulse shadow-sm">
+            104d sin ver
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-3 text-xs bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Raza &amp; Categoría</span>
+            <span class="text-slate-200">Toro • Charolais</span>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Potrero Asignado</span>
+            <span class="text-rose-400 font-semibold">📍 Potrero La Barranca</span>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Estado Salud</span>
+            <span class="text-rose-400 font-semibold">Requiere Búsqueda</span>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Último Avistamiento</span>
+            <span class="text-slate-400 font-mono">05 Ago 2026</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mt-3 pt-3 border-t border-slate-800">
+          <button class="flex-1 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-1.5 rounded-lg transition shadow-md shadow-rose-600/20">
+            Registrar Hallazgo
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3: Don Fernando (Semental) -->
+      <div class="bg-slate-900 border border-slate-800 hover:border-yellow-500/50 rounded-2xl p-4 shadow-sm transition">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="bg-yellow-400 text-slate-950 rounded-xl px-2.5 py-1.5 text-center shadow-md border-2 border-yellow-500 min-w-[70px]">
+              <span class="text-[8px] uppercase tracking-tighter opacity-80 block font-bold leading-none">SINIIGA</span>
+              <span class="text-xl font-black font-mono tracking-tight leading-none">1005</span>
+              <span class="text-[8px] opacity-75 font-mono block mt-0.5">Semental #01</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">👑🐂</span>
+                <h3 class="font-bold text-white text-sm">Don Fernando</h3>
+              </div>
+              <p class="text-[11px] font-mono text-slate-400">01-09-1005-0031</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            Ayer (1d)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-3 text-xs bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Raza &amp; Registro</span>
+            <span class="text-slate-200">Angus Negro Puro</span>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Potrero Actual</span>
+            <span class="text-slate-200">📍 Potrero Las Huertas</span>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Reproductivo</span>
+            <span class="text-amber-400 font-semibold">Empadre Activo</span>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Último Peso</span>
+            <span class="text-slate-200 font-mono">820 kg</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mt-3 pt-3 border-t border-slate-800">
+          <button class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-semibold py-1.5 rounded-lg text-slate-300 transition">
+            Ver Historial
+          </button>
+          <button class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-emerald-500/30 transition">
+            ✓ Visto
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</body>
+</html>

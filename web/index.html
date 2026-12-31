@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Designobo</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- UMAMI_TELEMETRY -->
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Canvas Topbar: Sidebar toggle + Active Project + Canvas Mode + Primary Action -->
+    <header class="topbar">
+      <div class="topbar-start">
+        <button
+          type="button"
+          class="icon-btn"
+          id="btnToggleSidebar"
+          aria-label="Toggle sidebar"
+          aria-expanded="true"
+          title="Toggle sidebar (⌘B)"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
+
+        <div class="brand">
+          <svg class="brand-mark" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2"></rect>
+            <rect x="13" y="3" width="8" height="8" rx="2" opacity="0.45"></rect>
+            <rect x="3" y="13" width="8" height="8" rx="2" opacity="0.45"></rect>
+            <rect x="13" y="13" width="8" height="8" rx="2"></rect>
+          </svg>
+          <span class="brand-name">designobo</span>
+        </div>
+
+        <span class="topbar-sep" aria-hidden="true">/</span>
+
+        <button
+          type="button"
+          class="project-pill"
+          id="btnProjectBreadcrumb"
+          title="Switch project or organization"
+        >
+          <span class="project-pill-name" id="activeProjectName">Loading…</span>
+          <span class="project-pill-org" id="activeProjectOrg"></span>
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <div class="segmented" id="modeToggle" role="group" aria-label="Canvas interaction mode">
+          <button type="button" class="segmented-btn active" id="btnInspectMode" aria-pressed="true" title="Click any element to copy its selector reference">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="7"></circle>
+              <line x1="12" y1="2" x2="12" y2="5"></line>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="5" y2="12"></line>
+              <line x1="19" y1="12" x2="22" y2="12"></line>
+            </svg>
+            <span>Inspect</span>
+          </button>
+          <button type="button" class="segmented-btn" id="btnInteractiveMode" aria-pressed="false" title="Interact with buttons, links, and forms inside screens">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 3l14 9-6.5 1.8L9 20 5 3z"></path>
+            </svg>
+            <span>Interact</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-end">
+        <div class="agent-chip" id="agentActivity" role="status" aria-live="polite">
+          <span class="agent-dot" aria-hidden="true"></span>
+          <span class="agent-chip-text" id="agentMessage">Updating…</span>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btnNewScreen" title="Create new screen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span class="btn-label-desktop">New Screen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Hideable Sidebar + Canvas Stage -->
+    <div class="workspace" id="workspace">
+      <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+        <!-- Organizations -->
+        <div class="sidebar-section">
+          <div class="sidebar-heading">
+            <span>Organizations</span>
+            <button type="button" class="icon-btn icon-btn-sm sidebar-mobile-close" id="btnCloseSidebar" aria-label="Close sidebar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="org-chips" id="orgChipList" role="tablist" aria-label="Filter by organization"></div>
+          <label for="orgSelect" class="sr-only">Select Organization</label>
+          <select id="orgSelect" class="sr-only" tabindex="-1" aria-hidden="true">
+            <option value="all">All Orgs</option>
+          </select>
+        </div>
+
+        <!-- Project Selector & Management -->
+        <div class="sidebar-section">
+          <div class="sidebar-heading">
+            <label for="projectSelect">Project</label>
+            <div class="sidebar-heading-actions">
+              <button type="button" class="icon-btn icon-btn-sm" id="btnCreateProject" title="New project" aria-label="Create new project">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+              <button type="button" class="icon-btn icon-btn-sm" id="btnEditProject" title="Edit project details" aria-label="Edit project details">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <select id="projectSelect" class="field-select" title="Switch active project"></select>
+          <div class="project-source-meta" id="projectSourceMeta" hidden></div>
+        </div>
+
+        <!-- Screens Navigator -->
+        <div class="sidebar-section sidebar-screens-section">
+          <div class="sidebar-heading">
+            <span>Screens</span>
+            <span class="count-badge" id="sidebarScreenCount">0</span>
+          </div>
+          <ul class="screen-nav-list" id="screenNavList" aria-label="Project screens"></ul>
+        </div>
+
+        <!-- Mobile Interaction Mode (moves into drawer on small screens) -->
+        <div class="sidebar-section sidebar-mobile-mode">
+          <div class="sidebar-heading"><span>Canvas Mode</span></div>
+          <div class="segmented segmented-full" role="group" aria-label="Mobile interaction mode">
+            <button type="button" class="segmented-btn active" id="btnInspectModeMobile" aria-pressed="true">Inspect</button>
+            <button type="button" class="segmented-btn" id="btnInteractiveModeMobile" aria-pressed="false">Interact</button>
+          </div>
+        </div>
+
+        <!-- Sidebar Footer: Agent / MCP Setup, Live Sync Status, Theme Toggle -->
+        <div class="sidebar-footer">
+          <button type="button" class="sidebar-footer-btn" id="btnOpenConnectModal">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22v-5"></path>
+              <path d="M9 8V2"></path>
+              <path d="M15 8V2"></path>
+              <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path>
+            </svg>
+            <span>Agent &amp; MCP</span>
+          </button>
+
+          <div class="sidebar-footer-meta">
+            <div class="live-indicator" id="sseStatus" role="status" aria-label="Live sync connected">
+              <span class="status-dot" id="sseDot" aria-hidden="true"></span>
+              <span class="live-label" id="sseLabel">Live sync</span>
+            </div>
+
+            <button type="button" class="icon-btn icon-btn-sm" id="btnThemeToggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+              <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+              <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Canvas Viewport -->
+      <main class="canvas-viewport" id="canvasViewport">
+        <div class="canvas-world" id="canvasWorld">
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-state-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="14" rx="2.5"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="18" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <h2>No screens yet</h2>
+            <p>Create a starter screen or connect your AI coding agent via MCP to stream live prototypes here.</p>
+            <div class="empty-state-actions">
+              <button type="button" class="btn btn-primary" id="btnEmptyNewScreen">New Screen</button>
+              <button type="button" class="btn btn-ghost" id="btnEmptyConnect">Agent &amp; MCP</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Bottom Canvas Toolbar (Desktop pan/zoom) -->
+        <aside class="floating-toolbar" aria-label="Canvas zoom controls">
+          <button type="button" class="icon-btn icon-btn-sm" id="btnZoomOut" aria-label="Zoom out" title="Zoom out (−)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <span class="zoom-level" id="zoomLabel">100%</span>
+          <button type="button" class="icon-btn icon-btn-sm" id="btnZoomIn" aria-label="Zoom in" title="Zoom in (+)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button type="button" class="toolbar-text-btn" id="btnFitCanvas" title="Fit screens to viewport (F)">Fit</button>
+          <button type="button" class="toolbar-text-btn" id="btnResetZoom" title="Reset zoom to 100% (0)">100%</button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <span class="screen-count" id="screenCountLabel">0 screens</span>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Unified Agent & MCP Modal (Connect + Infer from Codebase) -->
+  <div class="modal-overlay" id="connectModal" role="dialog" aria-modal="true" aria-labelledby="connectModalTitle">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-header">
+        <h3 class="modal-title" id="connectModalTitle">Agent &amp; MCP</h3>
+        <button type="button" class="icon-btn icon-btn-sm" id="btnCloseConnectModal" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-section-tabs" id="agentModalTabs" role="tablist">
+        <button type="button" class="modal-section-tab active" data-section="connect" role="tab" aria-selected="true">Connect MCP</button>
+        <button type="button" class="modal-section-tab" data-section="infer" role="tab" aria-selected="false">Infer from Codebase</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Section 1: Connect MCP -->
+        <div class="modal-section-pane" id="sectionConnect">
+          <p class="modal-desc">
+            Add Designobo's MCP server to your coding assistant so it can create and update live screens on this canvas.
+          </p>
+
+          <div class="tabs-nav" id="mcpTabs" role="tablist">
+            <button type="button" class="active" data-tab="claude" role="tab" aria-selected="true">Claude Code</button>
+            <button type="button" data-tab="cursor" role="tab" aria-selected="false">Cursor</button>
+            <button type="button" data-tab="chatgpt" role="tab" aria-selected="false">Codex</button>
+            <button type="button" data-tab="curl" role="tab" aria-selected="false">cURL</button>
+          </div>
+
+          <div class="tab-pane" id="tabClaude">
+            <p class="field-hint">Run in your terminal:</p>
+            <div class="code-block">
+              <button type="button" class="copy-btn" data-copy-target="claudeSnippet">Copy</button>
+              <code id="claudeSnippet">claude mcp add --transport sse designobo http://localhost:8080/mcp/sse</code>
+            </div>
+            <p class="field-hint">
+              Then prompt: <em>"Design a pricing page in project 'vinyl-sundays' and save it as pricing.html"</em>
+            </p>
+          </div>
+
+          <div class="tab-pane" id="tabCursor" hidden>
+            <p class="field-hint">Merge into <code>.cursor/mcp.json</code>:</p>
+            <div class="code-block">
+              <button type="button" class="copy-btn" data-copy-target="cursorSnippet">Copy</button>
+              <code id="cursorSnippet">{
+  "mcpServers": {
+    "designobo": {
+      "url": "http://localhost:8080/mcp/sse"
+    }
+  }
+}</code>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tabChatgpt" hidden>
+            <p class="field-hint">Add via Codex CLI:</p>
+            <div class="code-block">
+              <button type="button" class="copy-btn" data-copy-target="codexSnippet">Copy</button>
+              <code id="codexSnippet">codex mcp add designobo --url http://localhost:8080/mcp/sse</code>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tabCurl" hidden>
+            <p class="field-hint">Push an HTML file directly via REST:</p>
+            <div class="code-block">
+              <button type="button" class="copy-btn" data-copy-target="curlSnippet">Copy</button>
+              <code id="curlSnippet">curl -X PUT --data-binary @myscreen.html http://localhost:8080/api/projects/vinyl-sundays/screens/myscreen.html</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Infer from Codebase -->
+        <div class="modal-section-pane" id="sectionInfer" hidden>
+          <p class="modal-desc">
+            Generate a framework- and CSS-agnostic prompt for your coding agent to inspect the codebase, discover all screens &amp; UI states, capture 1:1 parity HTML, and stamp the git commit.
+          </p>
+
+          <div class="field-grid-2">
+            <div class="field-group">
+              <label for="inferMode" class="field-label">Capture Strategy</label>
+              <select id="inferMode" class="field-select">
+                <option value="live-dom" selected>LLM Discovery + 1:1 Live Capture (Recommended)</option>
+                <option value="static-extract">LLM Discovery + Static Extraction (No Server)</option>
+                <option value="prototype">Spec / Greenfield Prototype</option>
+              </select>
+            </div>
+            <div class="field-group" id="inferAppUrlGroup">
+              <label for="inferAppUrl" class="field-label">Running App URL (optional)</label>
+              <input type="text" id="inferAppUrl" class="field-input field-mono" placeholder="http://localhost:3000">
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field-group">
+              <label for="inferSourceDir" class="field-label">Source Directory</label>
+              <input type="text" id="inferSourceDir" class="field-input field-mono" value="/path/to/your-project">
+            </div>
+            <div class="field-group">
+              <label for="inferTargetProject" class="field-label">Target Project</label>
+              <input type="text" id="inferTargetProject" class="field-input field-mono" value="vinyl-sundays">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="inferFeatures" class="field-label">Focus / Scope Hint (optional — leave blank to discover all screens &amp; states)</label>
+            <input type="text" id="inferFeatures" class="field-input" value="" placeholder="e.g., all routes + modals, error states, admin unlock">
+          </div>
+
+          <p class="field-hint infer-baseline-hint" id="inferBaselineHint" hidden></p>
+
+          <div class="prompt-header">
+            <span class="field-label">Generated Agent Prompt</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyInferPrompt">Copy Prompt</button>
+          </div>
+          <div class="code-block code-block-scroll" id="inferPromptPreview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Project Modal -->
+  <div class="modal-overlay" id="newProjectModal" role="dialog" aria-modal="true" aria-labelledby="newProjectModalTitle">
+    <div class="modal-box modal-box-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="newProjectModalTitle">New Project</h3>
+        <button type="button" class="icon-btn icon-btn-sm" id="btnCloseNewProjectModal" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form class="modal-body" id="newProjectForm" novalidate>
+        <div class="field-group">
+          <label for="inputNewProjectID" class="field-label">Project Slug / ID</label>
+          <input type="text" id="inputNewProjectID" class="field-input field-mono" placeholder="e.g., billing-portal" required>
+        </div>
+        <div class="field-group">
+          <label for="inputNewProjectName" class="field-label">Display Name</label>
+          <input type="text" id="inputNewProjectName" class="field-input" placeholder="e.g., Billing Portal">
+        </div>
+        <div class="field-group">
+          <label for="inputNewProjectOrg" class="field-label">Organization</label>
+          <input type="text" id="inputNewProjectOrg" class="field-input" placeholder="e.g., samples" list="existingOrgsList">
+          <datalist id="existingOrgsList"></datalist>
+        </div>
+        <p class="form-error" id="newProjectError" role="alert" hidden></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelNewProject">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnConfirmCreateProject">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Project Modal -->
+  <div class="modal-overlay" id="editProjectModal" role="dialog" aria-modal="true" aria-labelledby="editProjectModalTitle">
+    <div class="modal-box modal-box-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="editProjectModalTitle">Edit Project</h3>
+        <button type="button" class="icon-btn icon-btn-sm" id="btnCloseEditProjectModal" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form class="modal-body" id="editProjectForm" novalidate>
+        <div class="field-group">
+          <label for="inputEditProjectID" class="field-label">Project Slug / ID</label>
+          <input type="text" id="inputEditProjectID" class="field-input field-mono" disabled>
+        </div>
+        <div class="field-group">
+          <label for="inputEditProjectName" class="field-label">Display Name</label>
+          <input type="text" id="inputEditProjectName" class="field-input" placeholder="Project display name" required>
+        </div>
+        <div class="field-group">
+          <label for="inputEditProjectOrg" class="field-label">Organization</label>
+          <input type="text" id="inputEditProjectOrg" class="field-input" placeholder="e.g., samples" list="existingOrgsList">
+        </div>
+        <p class="form-error" id="editProjectError" role="alert" hidden></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelEditProject">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnConfirmEditProject">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Screen Modal -->
+  <div class="modal-overlay" id="newScreenModal" role="dialog" aria-modal="true" aria-labelledby="newScreenModalTitle">
+    <div class="modal-box modal-box-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="newScreenModalTitle">New Screen</h3>
+        <button type="button" class="icon-btn icon-btn-sm" id="btnCloseNewScreenModal" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form class="modal-body" id="newScreenForm" novalidate>
+        <div class="field-group">
+          <label for="inputScreenName" class="field-label">Screen Filename</label>
+          <input type="text" id="inputScreenName" class="field-input field-mono" placeholder="e.g., dashboard.html" value="dashboard.html" required>
+        </div>
+        <div class="field-group">
+          <label for="selectTemplate" class="field-label">Starter Template</label>
+          <select id="selectTemplate" class="field-select">
+            <option value="landing">Landing Page</option>
+            <option value="dashboard">Analytics Dashboard</option>
+            <option value="blank">Blank HTML5 Starter</option>
+          </select>
+        </div>
+        <p class="form-error" id="newScreenError" role="alert" hidden></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelNewScreen">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnConfirmCreateScreen">Create Screen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Screen Modal (replaces native confirm()) -->
+  <div class="modal-overlay" id="deleteScreenModal" role="dialog" aria-modal="true" aria-labelledby="deleteScreenModalTitle">
+    <div class="modal-box modal-box-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="deleteScreenModalTitle">Delete Screen</h3>
+        <button type="button" class="icon-btn icon-btn-sm" id="btnCloseDeleteScreenModal" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Remove <code class="inline-code" id="deleteScreenName"></code> from <strong id="deleteScreenProject"></strong>? This cannot be undone.
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelDeleteScreen">Cancel</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmDeleteScreen">Delete Screen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen History & Snapshots Modal -->
+  <div class="modal-overlay" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-box modal-box-history">
+      <div class="modal-header">
+        <div class="history-modal-title-group">
+          <h3 class="modal-title" id="historyModalTitle">Screen History</h3>
+          <span class="screen-name-tag" id="historyScreenName"></span>
+        </div>
+        <form class="history-create-form" id="createSnapshotForm">
+          <input type="text" id="inputSnapshotLabel" class="field-input history-label-input" placeholder="Snapshot label (e.g. Before redesign)" aria-label="Snapshot label">
+          <button type="submit" class="btn btn-primary btn-sm" id="btnCreateSnapshot">Save Snapshot</button>
+        </form>
+        <button type="button" class="icon-btn icon-btn-sm" id="btnCloseHistoryModal" aria-label="Close history modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="history-body">
+        <aside class="history-rail" aria-label="Saved snapshots">
+          <div class="history-rail-header">
+            <span>Revisions</span>
+            <span class="count-badge" id="historyCountBadge">0</span>
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+        </aside>
+
+        <section class="history-stage">
+          <div class="history-toolbar">
+            <div class="segmented" id="historyViewMode" role="group" aria-label="History view mode">
+              <button type="button" class="segmented-btn active" data-hmode="preview" aria-pressed="true">Preview</button>
+              <button type="button" class="segmented-btn" data-hmode="compare" aria-pressed="false">Compare</button>
+              <button type="button" class="segmented-btn" data-hmode="diff" aria-pressed="false">HTML Diff</button>
+            </div>
+            <div class="history-stage-meta" id="historyStageMeta"></div>
+            <div class="history-stage-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btnRestoreSnapshot" disabled>Restore</button>
+              <button type="button" class="icon-btn icon-btn-sm danger" id="btnDeleteSnapshot" title="Delete snapshot" aria-label="Delete snapshot" disabled>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="history-viewport" id="historyViewport">
+            <div class="history-empty" id="historyEmpty">
+              <p>No snapshots recorded yet. Click <strong>Save Snapshot</strong> above to capture the current state, or snapshots will be saved automatically on every update.</p>
+            </div>
+            <iframe class="history-iframe" id="historyPreviewIframe" title="Snapshot preview" sandbox="allow-scripts allow-same-origin" hidden></iframe>
+            <div class="history-compare" id="historyComparePane" hidden>
+              <div class="history-compare-col">
+                <div class="history-compare-label" id="historyCompareLeftLabel">Selected Snapshot</div>
+                <iframe class="history-iframe" id="historyCompareLeft" title="Selected snapshot" sandbox="allow-scripts allow-same-origin"></iframe>
+              </div>
+              <div class="history-compare-col">
+                <div class="history-compare-label">Current Live Screen</div>
+                <iframe class="history-iframe" id="historyCompareRight" title="Current live screen" sandbox="allow-scripts allow-same-origin"></iframe>
+              </div>
+            </div>
+            <div class="history-diff" id="historyDiffPane" hidden>
+              <div class="history-diff-summary" id="historyDiffSummary"></div>
+              <pre class="history-diff-code" id="historyDiffCode"></pre>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

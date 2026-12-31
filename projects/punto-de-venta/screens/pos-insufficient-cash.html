@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Punto de Venta — Validación de Efectivo Insuficiente (POS-04)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-rose-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="h-16 px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center font-black text-xl shadow-lg shadow-rose-500/20">
+        ⚠️
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Punto de Venta</h1>
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">E2E Scenario POS-04</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Validación de Efectivo Insuficiente y Preservación del Carrito</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs">
+        <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+        <span class="text-slate-300">Cobro Rechazado (Faltante: $5.00)</span>
+      </div>
+      <a href="/api/projects/punto-de-venta/screens/pos-terminal.html/render" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition">
+        ← Volver al Terminal
+      </a>
+    </div>
+  </header>
+
+  <!-- Main View -->
+  <main class="flex-1 p-6 overflow-y-auto">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Catalog Search & Filtered Products -->
+      <div class="lg:col-span-7 space-y-5">
+        
+        <!-- Search bar with active filter -->
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+            🔍
+          </span>
+          <input 
+            type="text" 
+            placeholder="Buscar producto por nombre..." 
+            value="Coca"
+            class="w-full pl-11 pr-4 py-3 bg-slate-900 border border-slate-800 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-medium shadow-inner"
+          >
+          <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-xs text-slate-500 font-mono">
+            Filtro activo: 1 coincidencia
+          </span>
+        </div>
+
+        <!-- Product Cards (Filtered as in POS-01 / POS-04) -->
+        <div id="product-list" class="space-y-3">
+          <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4 flex items-center justify-between shadow-lg ring-1 ring-emerald-500/20">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-xl bg-slate-800 flex items-center justify-center text-2xl border border-slate-700">
+                🥤
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-base">Coca Cola 500ml</h3>
+                <div class="flex items-center gap-2 mt-1 text-xs">
+                  <span class="font-mono font-bold text-emerald-400 text-sm">$15.00</span>
+                  <span class="text-slate-500">•</span>
+                  <span class="text-slate-400 font-medium">Stock: 50</span>
+                  <span class="text-slate-500">•</span>
+                  <span class="text-slate-400 font-mono text-[11px]">SKU: COCA-500</span>
+                </div>
+              </div>
+            </div>
+            <button class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-slate-700 transition">
+              + Agregar otro
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-dashed border-slate-800 text-center text-xs text-slate-500">
+            Los productos no coincidentes (como <em>Pepsi 600ml</em>) están ocultos por el filtro de búsqueda.
+          </div>
+        </div>
+
+        <!-- Acceptance Criteria Context Card -->
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 text-xs text-slate-400 space-y-2.5">
+          <div class="flex items-center gap-2 text-rose-400 font-bold uppercase tracking-wider text-[11px]">
+            <span>📋</span> Especificación de Aceptación (POS-04)
+          </div>
+          <p>
+            Al intentar cobrar con efectivo menor al importe total (p. ej. tender <strong>$10.00</strong> contra un total de <strong>$15.00</strong>):
+          </p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300 pl-1">
+            <li>El sistema <strong class="text-rose-400">rechaza la transacción</strong> inmediatamente.</li>
+            <li>Se despliega el banner de error explícito: <code class="text-rose-300 bg-rose-950/60 px-1.5 py-0.5 rounded border border-rose-800">Efectivo insuficiente. Total: $15.00</code>.</li>
+            <li><strong class="text-amber-300">El carrito se conserva intacto</strong> con todos sus artículos, cantidades y subtotales para evitar que el cajero deba recapturar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right Column: #cart Container with Preservation & Warning -->
+      <div class="lg:col-span-5">
+        <div id="cart" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl flex flex-col space-y-5">
+          
+          <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="text-lg">🛒</span>
+              <h2 class="font-bold text-white text-base">Carrito Activo</h2>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              1 producto
+            </span>
+          </div>
+
+          <!-- Error Alert Banner (Required by POS-04 test step) -->
+          <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-start gap-3 shadow-lg shadow-rose-950/40 animate-shake">
+            <span class="text-xl shrink-0 mt-0.5">🚫</span>
+            <div class="text-xs space-y-1">
+              <div class="font-bold text-rose-200 text-sm tracking-tight">
+                Efectivo insuficiente. Total: $15.00
+              </div>
+              <p class="text-rose-300/90 leading-relaxed">
+                El monto ingresado ($10.00) es menor al importe requerido. El cliente adeuda <strong class="text-rose-100 font-mono">$5.00</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Preserved Cart Items (Required by POS-04 test step) -->
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Artículos Preservados en Memoria
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="font-semibold text-white text-sm">Coca Cola 500ml ×1</div>
+                <div class="text-xs text-slate-400 mt-0.5">Precio unitario: $15.00</div>
+              </div>
+              <div class="text-right">
+                <div class="font-mono font-bold text-emerald-400 text-base">$15.00</div>
+                <span class="text-[10px] text-emerald-500/80 bg-emerald-500/10 px-1.5 py-0.5 rounded">Preservado</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Breakdown -->
+          <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2 text-xs">
+            <div class="flex justify-between text-slate-400">
+              <span>Subtotal:</span>
+              <span class="font-mono text-slate-200">$15.00</span>
+            </div>
+            <div class="flex justify-between text-slate-400">
+              <span>Impuestos (IVA 0%):</span>
+              <span class="font-mono text-slate-200">$0.00</span>
+            </div>
+            <div class="pt-2 border-t border-slate-800 flex justify-between items-baseline font-bold text-sm">
+              <span class="text-white">Total: $15.00</span>
+              <span class="font-mono text-emerald-400 text-lg">$15.00</span>
+            </div>
+          </div>
+
+          <!-- Cash Input & Tender Controls -->
+          <div class="space-y-3 pt-2">
+            <label class="block text-xs font-semibold text-slate-300">
+              Efectivo recibido (Tender):
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 font-mono font-bold text-base">
+                $
+              </span>
+              <input 
+                id="cash-input"
+                type="number" 
+                placeholder="Efectivo recibido" 
+                value="10"
+                class="w-full pl-9 pr-4 py-3 bg-slate-950 border border-rose-500/50 rounded-2xl text-white font-mono text-lg font-bold focus:outline-none focus:ring-2 focus:ring-rose-500 shadow-inner"
+              >
+            </div>
+
+            <!-- Quick Denomination Buttons -->
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="setTender(10)" class="py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-xs font-bold hover:bg-rose-500/30 transition">
+                $10 (Falla)
+              </button>
+              <button onclick="setTender(15)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-bold transition">
+                $15 (Exacto)
+              </button>
+              <button onclick="setTender(20)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-bold transition">
+                $20
+              </button>
+              <button onclick="setTender(50)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-bold transition">
+                $50
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex gap-3 pt-2">
+            <button 
+              id="btn-limpiar"
+              class="w-1/3 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition flex items-center justify-center gap-1.5"
+            >
+              🗑️ Limpiar
+            </button>
+            <button 
+              id="btn-cobrar"
+              class="w-2/3 py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm tracking-wide transition shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2"
+            >
+              <span>Reintentar Cobro ($10)</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function setTender(amount) {
+      const input = document.getElementById('cash-input');
+      const btn = document.getElementById('btn-cobrar');
+      input.value = amount;
+      
+      if (amount < 15) {
+        input.className = "w-full pl-9 pr-4 py-3 bg-slate-950 border border-rose-500/50 rounded-2xl text-white font-mono text-lg font-bold focus:outline-none focus:ring-2 focus:ring-rose-500 shadow-inner";
+        btn.className = "w-2/3 py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm tracking-wide transition shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2";
+        btn.innerHTML = `<span>Reintentar Cobro ($${amount})</span>`;
+      } else {
+        input.className = "w-full pl-9 pr-4 py-3 bg-slate-950 border border-emerald-500/50 rounded-2xl text-white font-mono text-lg font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner";
+        btn.className = "w-2/3 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black text-sm tracking-wide transition shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2";
+        const change = amount - 15;
+        btn.innerHTML = `<span>Cobrar $${amount} (Cambio: $${change}.00)</span>`;
+      }
+    }
+  </script>
+</body>
+</html>

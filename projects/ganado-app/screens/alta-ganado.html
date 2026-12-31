@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ganado SINIIGA — Alta de Bovino en Inventario (Escenario 4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .ear-tag-trapezoid {
+      clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-yellow-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="h-16 px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-black text-xl shadow-lg shadow-yellow-500/20 border border-yellow-300/30">
+        🐄
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Alta de Ganado Bovino</h1>
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-yellow-400/10 text-yellow-400 border border-yellow-400/20">E2E Escenario 4</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Registro Oficial SINIIGA &amp; Primer Avistamiento en Potrero</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1 bg-slate-950 p-1 rounded-2xl border border-slate-800 text-xs font-semibold">
+      <a href="/api/projects/ganado-app/screens/rancho-inventory.html/render" class="px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        📋 Inventario
+      </a>
+      <a href="/api/projects/ganado-app/screens/siniiga-scanner.html/render" class="px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        📷 Escáner
+      </a>
+      <a href="/api/projects/ganado-app/screens/critical-alerts.html/render" class="px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        ⚠️ Alertas
+      </a>
+      <button data-testid="nav-alta" class="px-3.5 py-1.5 rounded-xl bg-yellow-500 text-slate-950 font-bold shadow transition">
+        ➕ Alta Nueva
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+    
+    <!-- Section Alta as expected by Playwright E2E test -->
+    <section data-testid="section-alta" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Form Column -->
+      <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6">
+        
+        <div class="border-b border-slate-800 pb-5 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span>📝</span> Ficha de Registro de Semoviente
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Capture los identificadores oficiales de arete y las características del animal.
+            </p>
+          </div>
+          <button onclick="fillE2EData()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-yellow-400 font-mono text-xs border border-slate-700 transition">
+            ✨ Llenar Datos E2E ('La Consentida')
+          </button>
+        </div>
+
+        <form id="alta-form" onsubmit="handleGuardar(event)" class="space-y-6">
+
+          <!-- Identifiers Block (SINIIGA) -->
+          <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-4">
+            <div class="flex items-center gap-2 text-yellow-400 font-bold text-xs uppercase tracking-wider">
+              <span>🏷️</span> Identificación Oficial &amp; Aretes
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <!-- SINIIGA Full (14 digits) -->
+              <div class="sm:col-span-2 space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">
+                  Arete SINIIGA Oficial (Completo):
+                </label>
+                <input 
+                  type="text" 
+                  name="siniiga_full" 
+                  id="siniiga_full"
+                  value="MX 00 14 2048 5821" 
+                  placeholder="MX 00 14 2048 XXXX"
+                  required
+                  oninput="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 shadow-inner"
+                >
+                <span class="text-[10px] text-slate-500 font-mono">14 dígitos: Código de país + estado + especie + número consecutivo</span>
+              </div>
+
+              <!-- SINIIGA Short (4 digits) -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">
+                  Arete Corto (Visual):
+                </label>
+                <input 
+                  type="text" 
+                  name="siniiga_short" 
+                  id="siniiga_short"
+                  value="5821" 
+                  placeholder="5821"
+                  required
+                  oninput="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-yellow-500/50 rounded-xl text-yellow-400 font-mono text-base font-black text-center focus:outline-none focus:ring-2 focus:ring-yellow-500 shadow-inner"
+                >
+                <span class="text-[10px] text-slate-500">Últimos 4 dígitos del arete</span>
+              </div>
+
+              <!-- Internal Ranch Tag -->
+              <div class="sm:col-span-1 space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">
+                  Arete Manejo Interno:
+                </label>
+                <input 
+                  type="text" 
+                  name="internal_tag" 
+                  id="internal_tag"
+                  value="R-99" 
+                  placeholder="R-99"
+                  oninput="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 shadow-inner"
+                >
+              </div>
+
+              <!-- Cattle Name / Nickname -->
+              <div class="sm:col-span-2 space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">
+                  Nombre / Apodo del Animal:
+                </label>
+                <input 
+                  type="text" 
+                  name="name" 
+                  id="name"
+                  value="La Consentida" 
+                  placeholder="p. ej. La Consentida"
+                  required
+                  oninput="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-yellow-500 shadow-inner"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Phenotype & Physical Traits -->
+          <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-4">
+            <div class="flex items-center gap-2 text-yellow-400 font-bold text-xs uppercase tracking-wider">
+              <span>🧬</span> Características Biológicas &amp; Fenotipo
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <!-- Category -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">Categoría:</label>
+                <select 
+                  name="category" 
+                  id="category"
+                  onchange="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                >
+                  <option value="vaca" selected>Vaca</option>
+                  <option value="toro">Toro</option>
+                  <option value="vaquilla">Vaquilla</option>
+                  <option value="novillo">Novillo</option>
+                  <option value="becerro">Becerro / Becerra</option>
+                </select>
+              </div>
+
+              <!-- Sex -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">Sexo:</label>
+                <select 
+                  name="sex" 
+                  id="sex"
+                  onchange="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                >
+                  <option value="hembra" selected>Hembra</option>
+                  <option value="macho">Macho</option>
+                </select>
+              </div>
+
+              <!-- Breed -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">Raza:</label>
+                <input 
+                  type="text" 
+                  name="breed" 
+                  id="breed"
+                  value="Simmental" 
+                  placeholder="p. ej. Simmental, Angus, Charolais"
+                  oninput="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                >
+              </div>
+
+              <!-- Color -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">Color y Señas:</label>
+                <input 
+                  type="text" 
+                  name="color" 
+                  id="color"
+                  value="Pinta colorada" 
+                  placeholder="p. ej. Pinta colorada, Barcina, Hosca"
+                  oninput="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                >
+              </div>
+
+              <!-- Reproductive Status -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">Estado Reproductivo:</label>
+                <select 
+                  name="reproductive_status" 
+                  id="reproductive_status"
+                  onchange="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                >
+                  <option value="gestante" selected>Gestante</option>
+                  <option value="vacia">Vacía</option>
+                  <option value="en_servicio">En servicio / Empadre</option>
+                  <option value="lactando">Lactando</option>
+                </select>
+              </div>
+
+              <!-- Weight (kg) -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">Peso Actual (kg):</label>
+                <div class="relative">
+                  <input 
+                    type="number" 
+                    name="weight_kg" 
+                    id="weight_kg"
+                    value="490" 
+                    placeholder="490"
+                    oninput="syncPreview()"
+                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  >
+                  <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-slate-500 font-mono">kg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location & Sighting Initialization -->
+          <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-4">
+            <div class="flex items-center gap-2 text-yellow-400 font-bold text-xs uppercase tracking-wider">
+              <span>📍</span> Ubicación y Primer Avistamiento
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">Potrero Asignado:</label>
+                <input 
+                  type="text" 
+                  name="pasture" 
+                  id="pasture"
+                  value="Potrero Las Lajas" 
+                  placeholder="Potrero Las Lajas"
+                  oninput="syncPreview()"
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                >
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-300">Fecha de Ingreso:</label>
+                <input 
+                  type="date" 
+                  value="2026-11-17" 
+                  class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button (Matches /Guardar en el Inventario/i) -->
+          <div class="pt-2">
+            <button 
+              type="submit" 
+              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-slate-950 font-black text-sm tracking-wide shadow-xl shadow-yellow-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2.5"
+            >
+              <span>💾</span> Guardar en el Inventario
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+      <!-- Right Column: Live Ear-Tag & Animal Card Preview -->
+      <div class="lg:col-span-4 space-y-6">
+
+        <!-- Authentic Yellow SINIIGA Ear Tag Simulation -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+            <span>Simulador de Arete SINIIGA</span>
+            <span class="text-[10px] text-yellow-400 font-mono">Oficial SAGARPA</span>
+          </div>
+
+          <!-- Yellow Ear-Tag Graphic -->
+          <div class="mx-auto w-52 h-44 bg-gradient-to-b from-yellow-300 via-yellow-400 to-yellow-500 rounded-t-xl rounded-b-3xl p-4 shadow-2xl flex flex-col justify-between text-slate-950 border-4 border-yellow-200/60 relative">
+            <!-- Punched Hole Pin -->
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-slate-800 border-2 border-slate-600 shadow-inner flex items-center justify-center">
+              <div class="w-2 h-2 rounded-full bg-slate-950"></div>
+            </div>
+
+            <div class="pt-2 text-center">
+              <div class="text-[10px] font-black tracking-widest text-slate-800 uppercase">SINIIGA MEXICO</div>
+              <div id="preview-full-tag" class="text-[11px] font-mono font-bold tracking-tight text-slate-900 mt-0.5">
+                MX 00 14 2048 5821
+              </div>
+            </div>
+
+            <!-- Big 4-Digit Short Tag -->
+            <div class="text-center my-auto">
+              <div id="preview-short-tag" class="text-4xl font-black font-mono tracking-tighter text-slate-950 drop-shadow-sm">
+                5821
+              </div>
+            </div>
+
+            <!-- Barcode & Ranch Tag -->
+            <div class="flex items-center justify-between pt-1 border-t border-yellow-600/40 text-[9px] font-mono font-bold text-slate-800">
+              <span id="preview-internal-tag">RANCHO: R-99</span>
+              <span>BOVINO</span>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 text-center leading-relaxed">
+            Representación visual del arete de plástico de alta densidad que se colocará en la oreja izquierda del animal.
+          </p>
+        </div>
+
+        <!-- Live Registered Card Preview -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">
+            Vista Previa en Tarjeta de Inventario
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 id="card-name" class="font-bold text-white text-base">La Consentida</h3>
+                <span id="card-traits" class="text-xs text-slate-400">Vaca • Simmental • Pinta colorada</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
+                Alta Nueva
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+              <div class="bg-slate-900 p-2 rounded-xl">
+                <span class="text-slate-500 text-[10px] uppercase">Potrero:</span>
+                <div id="card-pasture" class="font-semibold text-slate-200 mt-0.5">Potrero Las Lajas</div>
+              </div>
+              <div class="bg-slate-900 p-2 rounded-xl">
+                <span class="text-slate-500 text-[10px] uppercase">Peso &amp; Estado:</span>
+                <div id="card-weight" class="font-semibold text-slate-200 mt-0.5">490 kg (Gestante)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Simulated Success / Inventory Target (#inventory-list matching E2E verification) -->
+    <div id="inventory-list-container" class="mt-8 pt-6 border-t border-slate-800 hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>📋</span> Inventario Actualizado (Resultado del Alta)
+        </h3>
+        <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+          ✓ Guardado exitoso en SQLite
+        </span>
+      </div>
+
+      <div id="inventory-list" class="p-4 rounded-2xl bg-slate-900 border border-emerald-500/40 space-y-2">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-yellow-400 text-slate-950 font-black font-mono flex items-center justify-center text-sm shadow">
+              5821
+            </span>
+            <div>
+              <div class="font-bold text-white text-sm">La Consentida</div>
+              <div class="text-xs text-slate-400">Arete Corto: <strong class="text-yellow-400 font-mono">5821</strong> • Potrero Las Lajas • 490 kg</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
+              Al día (Visto hoy)
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function syncPreview() {
+      const full = document.getElementById('siniiga_full').value || 'MX 00 14 2048 5821';
+      const short = document.getElementById('siniiga_short').value || '5821';
+      const internal = document.getElementById('internal_tag').value || 'R-99';
+      const name = document.getElementById('name').value || 'Sin nombre';
+      const category = document.getElementById('category').value;
+      const breed = document.getElementById('breed').value || 'Raza no def';
+      const color = document.getElementById('color').value || '';
+      const rep = document.getElementById('reproductive_status').value;
+      const pasture = document.getElementById('pasture').value || 'Corral general';
+      const weight = document.getElementById('weight_kg').value || '0';
+
+      document.getElementById('preview-full-tag').textContent = full;
+      document.getElementById('preview-short-tag').textContent = short;
+      document.getElementById('preview-internal-tag').textContent = 'RANCHO: ' + internal;
+
+      document.getElementById('card-name').textContent = name;
+      document.getElementById('card-traits').textContent = `${category.toUpperCase()} • ${breed} • ${color}`;
+      document.getElementById('card-pasture').textContent = pasture;
+      document.getElementById('card-weight').textContent = `${weight} kg (${rep})`;
+    }
+
+    function fillE2EData() {
+      document.getElementById('siniiga_full').value = 'MX 00 14 2048 5821';
+      document.getElementById('siniiga_short').value = '5821';
+      document.getElementById('internal_tag').value = 'R-99';
+      document.getElementById('name').value = 'La Consentida';
+      document.getElementById('category').value = 'vaca';
+      document.getElementById('sex').value = 'hembra';
+      document.getElementById('breed').value = 'Simmental';
+      document.getElementById('color').value = 'Pinta colorada';
+      document.getElementById('reproductive_status').value = 'gestante';
+      document.getElementById('pasture').value = 'Potrero Las Lajas';
+      document.getElementById('weight_kg').value = '490';
+      syncPreview();
+    }
+
+    function handleGuardar(e) {
+      e.preventDefault();
+      const container = document.getElementById('inventory-list-container');
+      container.classList.remove('hidden');
+      container.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    window.addEventListener('DOMContentLoaded', syncPreview);
+  </script>
+</body>
+</html>

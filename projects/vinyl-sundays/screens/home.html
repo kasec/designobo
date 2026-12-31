@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vinyl Sundays — Lo-Fi Record Club</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .font-serif-hero { font-family: 'Instrument Serif', Georgia, serif; }
+  </style>
+</head>
+<body class="bg-[#f5efe6] text-[#221f1d] min-h-screen flex flex-col font-sans selection:bg-[#e2552d] selection:text-white">
+  <header class="px-8 py-6 flex items-center justify-between border-b border-[#e5dcd0]">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 rounded-full bg-[#1e1c19] flex items-center justify-center text-white text-xs font-bold ring-2 ring-[#e2552d]">
+        VS
+      </div>
+      <span class="font-bold text-lg tracking-tight">Vinyl Sundays</span>
+    </div>
+    <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-[#6e675f]">
+      <a href="#" class="hover:text-black transition">Club</a>
+      <a href="#" class="hover:text-black transition">Records</a>
+      <a href="#" class="hover:text-black transition">Journal</a>
+      <a href="#" class="hover:text-black transition">Visit</a>
+    </nav>
+    <button class="bg-[#1e1c19] hover:bg-[#332f2b] text-[#f5efe6] px-5 py-2 rounded-full text-sm font-medium transition shadow-sm">
+      Join Club
+    </button>
+  </header>
+
+  <main class="flex-1 max-w-5xl mx-auto px-6 py-16 flex flex-col justify-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7">
+        <h1 class="font-serif-hero text-6xl sm:text-7xl leading-[1.05] tracking-tight mb-6">
+          Slow records for <em class="not-italic text-[#e2552d] font-normal">slow</em> mornings.
+        </h1>
+        <p class="text-lg text-[#6e675f] leading-relaxed mb-8 max-w-lg">
+          A Sunday listening club for lo-fi, jazz, and dusty soul. One record, start to finish, fresh coffee on.
+        </p>
+        <div class="flex items-center gap-4">
+          <button class="bg-[#e2552d] hover:bg-[#c9451f] text-white px-7 py-3.5 rounded-full font-medium text-sm transition shadow-md shadow-[#e2552d]/25">
+            Save My Seat
+          </button>
+          <a href="#" class="text-sm font-medium text-[#6e675f] hover:text-black underline underline-offset-4 ml-2">
+            This week's record →
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="relative w-72 h-72 sm:w-80 sm:h-80 bg-[#e7ded2] rounded-2xl p-6 shadow-xl border border-[#ded3c5] flex flex-col justify-between overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-[#181614] border-[12px] border-[#2c2825] shadow-2xl flex items-center justify-center animate-spin" style="animation-duration: 16s;">
+            <div class="w-20 h-20 rounded-full bg-[#e2552d] flex items-center justify-center text-white font-serif-hero text-xl">
+              VS
+            </div>
+          </div>
+          <div class="z-10">
+            <span class="text-xs uppercase tracking-widest font-semibold text-[#8b8277]">Featured Vinyl</span>
+            <h3 class="text-2xl font-bold font-serif-hero mt-1">Blue Train</h3>
+            <p class="text-xs text-[#6e675f]">John Coltrane · 1957</p>
+          </div>
+          <div class="z-10 text-xs text-[#6e675f] pt-4 border-t border-[#ded3c5]">
+            Sunday 10:00 AM · Barcelona Studio
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

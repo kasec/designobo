@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ganado SINIIGA — Alertas Críticas de Ausencia +90 Días (Escenario 2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-rose-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="h-16 px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-700 flex items-center justify-center font-black text-xl shadow-lg shadow-rose-500/20 border border-rose-400/30">
+        ⚠️
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Alertas de Ausencia Crítica</h1>
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">E2E Escenario 2</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Detección Automática de Ganado no Avistado en +60 y +90 Días</p>
+      </div>
+    </div>
+
+    <!-- Active Stat Badge (Tested in E2E: #stat-alerts = 2) -->
+    <div class="flex items-center gap-2 bg-rose-500/10 border border-rose-500/30 px-3.5 py-1.5 rounded-full">
+      <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+      <span class="text-xs text-rose-300 font-semibold">Alertas Activas:</span>
+      <span id="stat-alerts" class="text-xs font-mono font-black text-white px-1.5 py-0.5 bg-rose-600 rounded">2</span>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="flex-1 p-8 overflow-y-auto max-w-5xl mx-auto w-full space-y-6">
+
+    <!-- Overview Banner -->
+    <div class="bg-gradient-to-r from-red-950 via-rose-950 to-slate-900 border border-rose-500/30 rounded-3xl p-6 shadow-xl flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-black text-white flex items-center gap-2">
+          <span>🚨</span> Protocolo de Búsqueda en Potreros
+        </h2>
+        <p class="text-xs text-rose-200 mt-1 max-w-xl leading-relaxed">
+          En pastoreo extensivo, los animales sin avistamiento en más de 90 días representan riesgo de extravío, cerco roto o enfermedad. Verifica los potreros indicados a continuación.
+        </p>
+      </div>
+      <button class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-rose-600/30 transition shrink-0">
+        📋 Generar Cuadrilla de Búsqueda
+      </button>
+    </div>
+
+    <!-- Alert Cards Section (Directly from test cases in ganado.spec.ts) -->
+    <div class="space-y-4">
+
+      <!-- Case 1: "La Golondrina" (Critical Alert: +90d) -->
+      <div id="card-golondrina" class="bg-slate-900 border-2 border-rose-500/60 rounded-3xl p-5 shadow-lg bg-rose-500/5 transition">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <!-- SINIIGA Badge -->
+            <div class="bg-yellow-400 text-slate-950 rounded-2xl px-3 py-2 text-center shadow-md border-2 border-yellow-500 min-w-[76px]">
+              <span class="text-[8px] uppercase tracking-tighter opacity-80 block font-bold leading-none">SINIIGA</span>
+              <span class="text-2xl font-black font-mono tracking-tight leading-none">4921</span>
+              <span class="text-[8px] opacity-75 font-mono block mt-0.5 font-bold">Rancho #42</span>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🐄</span>
+                <h3 class="font-extrabold text-white text-base">La Golondrina</h3>
+                <!-- E2E Critical Badge -->
+                <span data-testid="badge-alert-critical" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white shadow-sm animate-pulse">
+                  ALERTA: 104 días sin ver (+3 meses)
+                </span>
+              </div>
+              <p class="text-xs font-mono text-slate-400 mt-1">SINIIGA: 01-09-4921-8204 • Vaca Simmental (540 kg)</p>
+              <p class="text-xs text-rose-300 font-semibold mt-0.5">Última ubicación registrada: 📍 Potrero La Barranca (Zona Cerco Roto)</p>
+            </div>
+          </div>
+
+          <!-- Quick Action to Clear Alert (Tested in E2E Step 5) -->
+          <div class="flex sm:flex-col gap-2 shrink-0">
+            <button
+              id="btnSeenGolondrina"
+              class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 transition"
+              onclick="clearGolondrinaAlert()"
+            >
+              <span>✓</span> Registrar Visto Hoy
+            </button>
+            <button class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
+              🔍 Ver Ficha &amp; Mapa
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Case 2: "La Barcina" (Warning Alert: +60d) -->
+      <div id="card-barcina" class="bg-slate-900 border-2 border-amber-500/40 rounded-3xl p-5 shadow-lg bg-amber-500/5 transition">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <!-- SINIIGA Badge -->
+            <div class="bg-yellow-400 text-slate-950 rounded-2xl px-3 py-2 text-center shadow-md border-2 border-yellow-500 min-w-[76px]">
+              <span class="text-[8px] uppercase tracking-tighter opacity-80 block font-bold leading-none">SINIIGA</span>
+              <span class="text-2xl font-black font-mono tracking-tight leading-none">3819</span>
+              <span class="text-[8px] opacity-75 font-mono block mt-0.5 font-bold">Rancho #18</span>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🌾</span>
+                <h3 class="font-extrabold text-white text-base">La Barcina</h3>
+                <!-- E2E Warning Badge -->
+                <span data-testid="badge-alert-warning" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 shadow-sm">
+                  Aviso: 67 días (+2 meses)
+                </span>
+              </div>
+              <p class="text-xs font-mono text-slate-400 mt-1">SINIIGA: 01-09-3819-1102 • Novillona Cruza (380 kg)</p>
+              <p class="text-xs text-amber-300 font-medium mt-0.5">Última ubicación registrada: 📍 Potrero Las Huertas</p>
+            </div>
+          </div>
+
+          <div class="flex sm:flex-col gap-2 shrink-0">
+            <button class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 transition">
+              <span>✓</span> Registrar Visto Hoy
+            </button>
+            <button class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
+              🔍 Ver Ficha &amp; Mapa
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function clearGolondrinaAlert() {
+      const card = document.getElementById('card-golondrina');
+      const badge = card.querySelector('[data-testid="badge-alert-critical"]');
+      badge.className = "inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Al día (Visto hoy)';
+      card.className = "bg-slate-900 border border-emerald-500/40 rounded-3xl p-5 shadow-lg bg-emerald-500/5 transition";
+      const btn = document.getElementById('btnSeenGolondrina');
+      btn.textContent = "✓ Confirmado";
+      btn.disabled = true;
+      btn.className = "bg-emerald-900/60 text-emerald-300 font-bold px-4 py-2 rounded-xl text-xs cursor-default";
+      document.getElementById('stat-alerts').textContent = "1";
+    }
+  </script>
+</body>
+</html>

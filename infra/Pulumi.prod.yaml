@@ -1,0 +1,12 @@
+encryptionsalt: v1:6bwJLd/d9vk=:v1:qU/f1ehtvJ+1U3D5:twYVMsv/Nls5FakW7EqAcRmevyUiOQ==
+config:
+  designobo-infra:serverUuid: <your-coolify-server-uuid>
+  designobo-infra:domain: http://design.example.com
+  designobo-infra:dockerImage: ghcr.io/kasec/designobo
+  designobo-infra:imageTag: latest
+  designobo-infra:hostDataPath: /mnt/data/designobo
+  designobo-infra:containerDataPath: /data
+  designobo-infra:memoryLimit: 128m
+  designobo-infra:authScope: mcp
+  designobo-infra:deployRevision: initial
+  designobo-infra:triggerDeploy: "true"

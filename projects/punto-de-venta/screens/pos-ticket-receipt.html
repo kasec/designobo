@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Punto de Venta — Resumen de Venta &amp; Ticket (POS-03)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="h-16 px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center font-black text-xl shadow-lg shadow-emerald-500/20">
+        🧾
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Venta Completada</h1>
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">E2E Scenario POS-03</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Liquidación en Efectivo y Deducción Atómica en SQLite</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="/api/projects/punto-de-venta/screens/pos-terminal.html/render" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-500/20 transition">
+        <span>🛒</span> Nueva Venta
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 p-8 overflow-y-auto flex items-center justify-center">
+    <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+
+      <!-- Left: Transaction Settlement Card -->
+      <div class="md:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-6">
+        <div class="flex items-center gap-3 pb-5 border-b border-slate-800">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl">
+            ✓
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Transacción Aprobada</h2>
+            <p class="text-xs font-mono text-slate-400 mt-0.5">Folio: Venta #BLLR-202611-0089</p>
+          </div>
+        </div>
+
+        <!-- Settlement Summary Numbers -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-3.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Venta</span>
+            <div class="text-xl font-bold font-mono text-white mt-1">$15.00</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-3.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Efectivo Recibido</span>
+            <div class="text-xl font-bold font-mono text-blue-400 mt-1">$50.00</div>
+          </div>
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Cambio Entregado</span>
+            <div class="text-xl font-black font-mono text-emerald-400 mt-1">$35.00</div>
+          </div>
+        </div>
+
+        <!-- Inventory Sync Confirmation (Scenario POS-03 step) -->
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-slate-300 flex items-center gap-1.5">
+              <span>📦</span> Actualización de Stock en Inventario
+            </span>
+            <span class="text-emerald-400 font-mono">SQLite OK</span>
+          </div>
+          <div class="text-xs text-slate-400 flex items-center justify-between pt-1">
+            <span>Coca Cola 500ml (SKU: COCA-500)</span>
+            <span class="font-mono text-slate-300">50 → <strong class="text-emerald-400">49 pzas</strong> (-1)</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-3 pt-2">
+          <button class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition">
+            🖨️ Reimprimir Ticket
+          </button>
+          <button class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition">
+            ✉️ Enviar por WhatsApp / Email
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Authentic Thermal Receipt Ticket Preview -->
+      <div class="md:col-span-5 bg-white text-slate-900 rounded-3xl p-6 shadow-2xl font-mono text-xs border border-slate-200">
+        <div class="text-center pb-4 border-b border-dashed border-slate-400">
+          <div class="text-2xl mb-1">🏪</div>
+          <h3 class="font-black text-sm uppercase tracking-tight">Abarrotes &amp; Botanas La Esquina</h3>
+          <p class="text-[10px] text-slate-600 mt-0.5">RFC: BLLR-261017-001</p>
+          <p class="text-[10px] text-slate-500">Caja 01 • Turno Matutino</p>
+          <p class="text-[10px] text-slate-500 mt-1">17/11/2026 17:58:12</p>
+        </div>
+
+        <div class="py-3 border-b border-dashed border-slate-400 space-y-1.5">
+          <div class="flex justify-between font-bold text-[11px]">
+            <span>Cant. / Descripción</span>
+            <span>Importe</span>
+          </div>
+          <div class="flex justify-between text-slate-800">
+            <span>1 × Coca Cola 500ml</span>
+            <span>$15.00</span>
+          </div>
+        </div>
+
+        <div class="py-3 space-y-1.5 border-b border-dashed border-slate-400 text-slate-700">
+          <div class="flex justify-between">
+            <span>Subtotal (sin IVA):</span>
+            <span>$12.93</span>
+          </div>
+          <div class="flex justify-between">
+            <span>IVA (16%):</span>
+            <span>$2.07</span>
+          </div>
+          <div class="flex justify-between font-extrabold text-sm text-slate-950 pt-1 border-t border-slate-300">
+            <span>TOTAL:</span>
+            <span>$15.00</span>
+          </div>
+          <div class="flex justify-between font-semibold pt-1">
+            <span>EFECTIVO:</span>
+            <span>$50.00</span>
+          </div>
+          <div class="flex justify-between font-black text-sm text-emerald-800 bg-emerald-50 px-2 py-1 rounded">
+            <span>CAMBIO:</span>
+            <span>$35.00</span>
+          </div>
+        </div>
+
+        <!-- Barcode -->
+        <div class="text-center pt-4">
+          <div class="h-10 bg-slate-900 rounded mx-auto w-48 mb-1 flex items-center justify-center text-white tracking-widest text-[9px]">
+            ||| | || |||| | ||| ||||
+          </div>
+          <span class="text-[9px] text-slate-500">VENTA-0089-2026</span>
+          <p class="text-[10px] text-slate-600 font-semibold mt-3">¡Gracias por su preferencia!</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>
